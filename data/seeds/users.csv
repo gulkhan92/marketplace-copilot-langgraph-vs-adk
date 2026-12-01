@@ -1,0 +1,5 @@
+email,display_name,role,seller_rank
+admin@example.com,Demo Administrator,admin,
+analyst@example.com,Demo Analyst,analyst,
+seller@example.com,Demo Seller,seller,5
+viewer@example.com,Demo Viewer,viewer,

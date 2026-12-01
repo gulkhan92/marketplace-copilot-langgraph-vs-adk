@@ -1,0 +1,66 @@
+# Allowed dimensions, filters and the physical column used in each source relation.
+# Filters may use any dimension except the time dimension. The date range is separate.
+version: 1
+
+sources:
+  items:
+    relation: analytics.order_items_enriched
+    date_column: purchase_date
+    description: "Order line items (grain: item)"
+  orders:
+    relation: analytics.orders_enriched
+    date_column: purchase_date
+    description: "Orders (grain: order)"
+  payments:
+    relation: analytics.payments_enriched
+    date_column: purchase_date
+    description: "Payment records (grain: payment)"
+  seller_orders:
+    relation: analytics.seller_orders_enriched
+    date_column: purchase_date
+    description: "Order and seller pairs (grain: order x seller)"
+  reviews:
+    relation: analytics.reviews_enriched
+    date_column: created_date
+    description: "Reviews (grain: review)"
+  seller_pareto:
+    relation: analytics.seller_pareto
+    date_column: null
+    description: "All-time seller revenue ranking (not date filterable)"
+
+time_grains: [day, week, month, quarter, year]
+
+dimensions:
+  - name: state
+    label: Customer state (UF)
+    columns: {items: customer_state, orders: customer_state, payments: customer_state,
+              seller_orders: customer_state, reviews: customer_state}
+  - name: seller_state
+    label: Seller state (UF)
+    columns: {items: seller_state}
+  - name: category
+    label: Product category (English)
+    columns: {items: category, reviews: category}
+  - name: seller_id
+    label: Seller
+    columns: {items: seller_id, seller_orders: seller_id, reviews: seller_id,
+              seller_pareto: seller_id}
+  - name: payment_type
+    label: Payment method
+    columns: {payments: payment_type}
+  - name: order_status
+    label: Order status
+    columns: {items: order_status, orders: order_status, payments: order_status,
+              seller_orders: order_status}
+  - name: installments
+    label: Installments
+    columns: {orders: installments, payments: installments}
+  - name: review_score
+    label: Review score
+    columns: {reviews: score}
+  - name: sentiment
+    label: Review sentiment
+    columns: {reviews: sentiment}
+  - name: topic
+    label: Review topic
+    columns: {reviews: topic_label}

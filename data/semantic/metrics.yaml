@@ -1,0 +1,264 @@
+# Single source of truth for metric definitions. Dashboards, the API and the Analytics agent
+# all compile queries from this file. Each metric lists one expression per source relation
+# (see dimensions.yaml). Valid orders are those not canceled or unavailable.
+version: 1
+
+parameters:
+  commission_rate:
+    default: 0.10
+    description: Assumed marketplace commission rate. The source data contains no commission.
+
+metrics:
+  - name: gmv
+    label: GMV
+    format: currency_brl
+    grain: order item
+    description: Gross merchandise value. Sum of item prices for orders that are not canceled or unavailable. Excludes freight.
+    tooltip: Sum of item prices for valid orders, excluding freight.
+    expressions:
+      items: "SUM(price) FILTER (WHERE is_valid)"
+      orders: "SUM(gmv) FILTER (WHERE is_valid)"
+      seller_orders: "SUM(revenue) FILTER (WHERE is_valid)"
+
+  - name: net_revenue
+    label: Net merchandise revenue
+    format: currency_brl
+    grain: order item
+    description: Sum of item prices for delivered orders only.
+    tooltip: Item revenue of delivered orders only.
+    expressions:
+      items: "SUM(price) FILTER (WHERE is_delivered)"
+      orders: "SUM(gmv) FILTER (WHERE is_delivered)"
+      seller_orders: "SUM(revenue) FILTER (WHERE is_delivered)"
+
+  - name: freight_revenue
+    label: Freight revenue
+    format: currency_brl
+    grain: order item
+    description: Sum of freight values for valid orders.
+    tooltip: Freight charged on valid orders.
+    expressions:
+      items: "SUM(freight_value) FILTER (WHERE is_valid)"
+      orders: "SUM(freight) FILTER (WHERE is_valid)"
+
+  - name: total_payment_value
+    label: Total payment value
+    format: currency_brl
+    grain: payment
+    description: Sum of payment amounts for valid orders, including freight and installment interest.
+    tooltip: Amount paid by customers on valid orders.
+    expressions:
+      payments: "SUM(payment_value) FILTER (WHERE is_valid)"
+      orders: "SUM(payment_value) FILTER (WHERE is_valid)"
+
+  - name: orders
+    label: Orders
+    format: integer
+    grain: order
+    description: Count of valid orders.
+    tooltip: Number of orders that are not canceled or unavailable.
+    expressions:
+      orders: "COUNT(*) FILTER (WHERE is_valid)"
+      items: "COUNT(DISTINCT order_id) FILTER (WHERE is_valid)"
+      payments: "COUNT(DISTINCT order_id) FILTER (WHERE is_valid)"
+      seller_orders: "COUNT(DISTINCT order_id) FILTER (WHERE is_valid)"
+
+  - name: items_sold
+    label: Items sold
+    format: integer
+    grain: order item
+    description: Count of line items in valid orders.
+    tooltip: Number of items in valid orders.
+    expressions:
+      items: "COUNT(*) FILTER (WHERE is_valid)"
+      orders: "SUM(items) FILTER (WHERE is_valid)"
+
+  - name: avg_order_value
+    label: Average order value
+    format: currency_brl
+    grain: order
+    description: GMV divided by the number of valid orders.
+    tooltip: GMV per valid order.
+    expressions:
+      orders: "ROUND(SUM(gmv) FILTER (WHERE is_valid) / NULLIF(COUNT(*) FILTER (WHERE is_valid), 0), 2)"
+      items: "ROUND(SUM(price) FILTER (WHERE is_valid) / NULLIF(COUNT(DISTINCT order_id) FILTER (WHERE is_valid), 0), 2)"
+
+  - name: items_per_order
+    label: Items per order
+    format: decimal_2
+    grain: order
+    description: Items sold divided by valid orders.
+    tooltip: Average number of items in a valid order.
+    expressions:
+      orders: "ROUND(SUM(items) FILTER (WHERE is_valid)::numeric / NULLIF(COUNT(*) FILTER (WHERE is_valid), 0), 2)"
+      items: "ROUND(COUNT(*) FILTER (WHERE is_valid)::numeric / NULLIF(COUNT(DISTINCT order_id) FILTER (WHERE is_valid), 0), 2)"
+
+  - name: unique_customers
+    label: Unique customers
+    format: integer
+    grain: customer
+    description: Distinct customers (by customer_unique_id) with at least one valid order.
+    tooltip: Distinct buyers with a valid order.
+    expressions:
+      orders: "COUNT(DISTINCT customer_unique_id) FILTER (WHERE is_valid)"
+      items: "COUNT(DISTINCT customer_unique_id) FILTER (WHERE is_valid)"
+
+  - name: new_customers
+    label: New customers
+    format: integer
+    grain: customer
+    description: Customers whose first valid order in the dataset falls in the period.
+    tooltip: Buyers placing their first order in the period.
+    expressions:
+      orders: "COUNT(DISTINCT customer_unique_id) FILTER (WHERE is_valid AND is_first_order)"
+
+  - name: repeat_customers
+    label: Repeat customers
+    format: integer
+    grain: customer
+    description: Customers active in the period with at least one order that is not their first.
+    tooltip: Buyers with an order that is not their first.
+    expressions:
+      orders: "COUNT(DISTINCT customer_unique_id) FILTER (WHERE is_valid AND NOT is_first_order)"
+
+  - name: repeat_rate
+    label: Repeat rate
+    format: percent
+    grain: customer
+    description: Repeat customers divided by unique customers in the period. The source data shows a low repeat rate, which is a property of the data.
+    tooltip: Share of active buyers with an order that is not their first.
+    expressions:
+      orders: "COUNT(DISTINCT customer_unique_id) FILTER (WHERE is_valid AND NOT is_first_order)::numeric / NULLIF(COUNT(DISTINCT customer_unique_id) FILTER (WHERE is_valid), 0)"
+
+  - name: avg_installments
+    label: Installments per order
+    format: decimal_2
+    grain: order
+    description: Average of the highest installment count per valid order.
+    tooltip: Average number of payment installments.
+    expressions:
+      orders: "ROUND(AVG(installments) FILTER (WHERE is_valid AND installments IS NOT NULL), 2)"
+      payments: "ROUND(AVG(installments) FILTER (WHERE is_valid), 2)"
+
+  - name: delivery_days
+    label: Delivery time (days)
+    format: decimal_1
+    grain: order
+    description: Average days from purchase to customer delivery, delivered orders with a recorded delivery date.
+    tooltip: Average days from purchase to delivery.
+    expressions:
+      orders: "ROUND(AVG(delivery_days), 1)"
+      seller_orders: "ROUND(AVG(delivery_days), 1)"
+
+  - name: on_time_rate
+    label: On-time delivery rate
+    format: percent
+    grain: order
+    description: Share of delivered orders received on or before the estimated delivery date.
+    tooltip: Delivered on or before the estimated date.
+    expressions:
+      orders: "AVG(is_on_time::int)"
+      seller_orders: "AVG(is_on_time::int)"
+
+  - name: late_days
+    label: Days late (late orders)
+    format: decimal_1
+    grain: order
+    description: Average whole days after the estimated date, among delivered orders that were late.
+    tooltip: Average delay of late orders.
+    expressions:
+      orders: "ROUND(AVG(late_days) FILTER (WHERE is_on_time IS NOT NULL AND NOT is_on_time), 1)"
+
+  - name: carrier_handoff_days
+    label: Carrier handoff time (days)
+    format: decimal_1
+    grain: order
+    description: Average days from purchase to handoff to the carrier.
+    tooltip: Average days until the carrier receives the order.
+    expressions:
+      orders: "ROUND(AVG(carrier_handoff_days), 1)"
+
+  - name: avg_review_score
+    label: Average review score
+    format: decimal_2
+    grain: review
+    description: Average review score from 1 to 5.
+    tooltip: Mean of review scores.
+    expressions:
+      reviews: "ROUND(AVG(score), 2)"
+      orders: "ROUND(AVG(review_score), 2)"
+      seller_orders: "ROUND(AVG(review_score), 2)"
+
+  - name: review_count
+    label: Reviews
+    format: integer
+    grain: review
+    description: Count of reviews.
+    tooltip: Number of reviews.
+    expressions:
+      reviews: "COUNT(*)"
+
+  - name: low_score_share
+    label: Share of 1 and 2 star reviews
+    format: percent
+    grain: review
+    description: Share of reviews with a score of 1 or 2.
+    tooltip: Reviews scored 1 or 2.
+    expressions:
+      reviews: "AVG(is_low_score::int)"
+
+  - name: written_review_rate
+    label: Written review rate
+    format: percent
+    grain: review
+    description: Share of reviews that contain a written comment.
+    tooltip: Reviews with text.
+    expressions:
+      reviews: "AVG(has_text::int)"
+
+  - name: positive_sentiment_share
+    label: Positive sentiment share
+    format: percent
+    grain: review
+    description: Share of scored written reviews classified as positive by the offline sentiment model.
+    tooltip: Written reviews with positive sentiment.
+    expressions:
+      reviews: "AVG((sentiment = 'positive')::int) FILTER (WHERE sentiment IS NOT NULL)"
+
+  - name: negative_sentiment_share
+    label: Negative sentiment share
+    format: percent
+    grain: review
+    description: Share of scored written reviews classified as negative by the offline sentiment model.
+    tooltip: Written reviews with negative sentiment.
+    expressions:
+      reviews: "AVG((sentiment = 'negative')::int) FILTER (WHERE sentiment IS NOT NULL)"
+
+  - name: seller_count
+    label: Active sellers
+    format: integer
+    grain: seller
+    description: Distinct sellers with at least one valid order.
+    tooltip: Sellers with a valid order.
+    expressions:
+      items: "COUNT(DISTINCT seller_id) FILTER (WHERE is_valid)"
+      seller_orders: "COUNT(DISTINCT seller_id) FILTER (WHERE is_valid)"
+
+  - name: top_10pct_seller_revenue_share
+    label: Revenue share of the top 10 percent of sellers
+    format: percent
+    grain: seller
+    description: Cumulative revenue share held by the top 10 percent of sellers over the full period (not date filterable).
+    tooltip: Revenue concentration among the top 10 percent of sellers.
+    expressions:
+      seller_pareto: "MAX(cumulative_share) FILTER (WHERE seller_rank_pct <= 0.10)"
+
+  - name: estimated_commission_revenue
+    label: Estimated commission revenue
+    format: currency_brl
+    grain: order item
+    assumption: true
+    description: Assumption. Net merchandise revenue multiplied by a configurable commission rate (default 10 percent). The source data contains no commission figures.
+    tooltip: Assumption, not source data. Net revenue times the commission rate.
+    expressions:
+      items: "SUM(price) FILTER (WHERE is_delivered) * {commission_rate}"

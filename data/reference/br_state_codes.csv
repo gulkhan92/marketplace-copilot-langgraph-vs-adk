@@ -1,0 +1,28 @@
+ibge_code,uf,state_name,region
+11,RO,Rondonia,North
+12,AC,Acre,North
+13,AM,Amazonas,North
+14,RR,Roraima,North
+15,PA,Para,North
+16,AP,Amapa,North
+17,TO,Tocantins,North
+21,MA,Maranhao,Northeast
+22,PI,Piaui,Northeast
+23,CE,Ceara,Northeast
+24,RN,Rio Grande do Norte,Northeast
+25,PB,Paraiba,Northeast
+26,PE,Pernambuco,Northeast
+27,AL,Alagoas,Northeast
+28,SE,Sergipe,Northeast
+29,BA,Bahia,Northeast
+31,MG,Minas Gerais,Southeast
+32,ES,Espirito Santo,Southeast
+33,RJ,Rio de Janeiro,Southeast
+35,SP,Sao Paulo,Southeast
+41,PR,Parana,South
+42,SC,Santa Catarina,South
+43,RS,Rio Grande do Sul,South
+50,MS,Mato Grosso do Sul,Central-West
+51,MT,Mato Grosso,Central-West
+52,GO,Goias,Central-West
+53,DF,Distrito Federal,Central-West

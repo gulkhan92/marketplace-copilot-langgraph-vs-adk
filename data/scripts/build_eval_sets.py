@@ -97,7 +97,9 @@ class Builder:
                 "SELECT category FROM analytics.order_items_enriched WHERE is_valid AND category <> 'unknown' "
                 "GROUP BY 1 ORDER BY sum(price) DESC LIMIT 15").fetchall()
         ]  # fmt: skip
-        self.state_names = dict(conn.execute("SELECT state_code, state_name FROM core.dim_state").fetchall())
+        self.state_names = dict(
+            conn.execute("SELECT state_code, state_name FROM core.dim_state").fetchall()
+        )
 
     # ground truth ---------------------------------------------------------------------
     def run(self, spec: MetricQuerySpec) -> list[dict[str, Any]]:
@@ -127,7 +129,14 @@ class Builder:
                 qs = date(year, 3 * q + 1, 1)
                 qe = (date(year + (q == 3), (3 * q + 3) % 12 + 1, 1)) - timedelta(days=1)
                 if qs >= start and qe <= end:
-                    out.append({"en": f"in Q{q + 1} {year}", "pt": f"no T{q + 1} de {year}", "from": qs, "to": qe})
+                    out.append(
+                        {
+                            "en": f"in Q{q + 1} {year}",
+                            "pt": f"no T{q + 1} de {year}",
+                            "from": qs,
+                            "to": qe,
+                        }
+                    )
         for m in dense:
             ne = date(m.year + (m.month == 12), m.month % 12 + 1, 1) - timedelta(days=1)
             out.append({"en": f"in {MONTHS_EN[m.month - 1]} {m.year}",
@@ -160,7 +169,9 @@ class Builder:
             if v is None:
                 return False
             facts.append({"name": metric, "value": v, "tolerance_rel": TOLERANCE})
-        route = ["reviews" if self.layer.choose_source(spec) == "reviews" and False else "analytics"]
+        route = [
+            "reviews" if self.layer.choose_source(spec) == "reviews" and False else "analytics"
+        ]
         return self.add(category, language, question, expected_route=route,
                         expected_spec=spec.model_dump(mode="json", exclude_defaults=True), expected_facts=facts)  # fmt: skip
 
@@ -184,23 +195,56 @@ class Builder:
         return self.spec_item(category, lang, q, spec)
 
     def filtered(self, lang: str = "en", category: str = "filtered") -> bool:
-        metric = self.rng.choice(["gmv", "orders", "avg_order_value", "on_time_rate", "avg_review_score", "items_sold", "delivery_days"])
+        metric = self.rng.choice(
+            [
+                "gmv",
+                "orders",
+                "avg_order_value",
+                "on_time_rate",
+                "avg_review_score",
+                "items_sold",
+                "delivery_days",
+            ]
+        )
         w = self.rng.choice(self.windows)
         if self.rng.random() < 0.5:
             st = self.rng.choice(self.states)
-            filters, where_en, where_pt = {"state": [st]}, f"in {self.state_names[st]} ({st})", f"em {self.state_names[st]} ({st})"
+            filters, where_en, where_pt = (
+                {"state": [st]},
+                f"in {self.state_names[st]} ({st})",
+                f"em {self.state_names[st]} ({st})",
+            )
         else:
             cat = self.rng.choice(self.categories)
-            filters, where_en, where_pt = {"category": [cat]}, f"for the category {cat}", f"para a categoria {cat}"
-        spec = self.try_spec(metrics=[metric], filters=filters, date_from=w["from"], date_to=w["to"])
+            filters, where_en, where_pt = (
+                {"category": [cat]},
+                f"for the category {cat}",
+                f"para a categoria {cat}",
+            )
+        spec = self.try_spec(
+            metrics=[metric], filters=filters, date_from=w["from"], date_to=w["to"]
+        )
         if not spec:
             return False
         en, pt = PHRASES[metric]
-        q = f"What was {en} {where_en} {w['en']}?" if lang == "en" else f"Qual foi {pt} {where_pt} {w['pt']}?"
+        q = (
+            f"What was {en} {where_en} {w['en']}?"
+            if lang == "en"
+            else f"Qual foi {pt} {where_pt} {w['pt']}?"
+        )
         return self.spec_item(category, lang, q, spec)
 
     def comparison(self) -> bool:
-        metric = self.rng.choice(["gmv", "orders", "avg_order_value", "unique_customers", "on_time_rate", "avg_review_score"])
+        metric = self.rng.choice(
+            [
+                "gmv",
+                "orders",
+                "avg_order_value",
+                "unique_customers",
+                "on_time_rate",
+                "avg_review_score",
+            ]
+        )
         a, b = self.rng.sample([w for w in self.windows if w["en"].startswith("in Q")], 2)
         sa = self.try_spec(metrics=[metric], date_from=a["from"], date_to=a["to"])
         sb = self.try_spec(metrics=[metric], date_from=b["from"], date_to=b["to"])
@@ -225,10 +269,18 @@ class Builder:
         where_en = where_pt = ""
         if scope == "state":
             st = self.rng.choice(self.states)
-            filters, where_en, where_pt = {"state": [st]}, f" from customers in {st}", f" de clientes em {st}"
+            filters, where_en, where_pt = (
+                {"state": [st]},
+                f" from customers in {st}",
+                f" de clientes em {st}",
+            )
         elif scope == "category":
             cat = self.rng.choice(self.categories)
-            filters, where_en, where_pt = {"category": [cat]}, f" in the category {cat}", f" na categoria {cat}"
+            filters, where_en, where_pt = (
+                {"category": [cat]},
+                f" in the category {cat}",
+                f" na categoria {cat}",
+            )
         q = (f"What do reviews say about {topic_en}{where_en}?" if lang == "en"
              else f"O que as avaliacoes dizem sobre {topic_pt}{where_pt}?")  # fmt: skip
         return self.add(category, lang, q, expected_route=["reviews"], expected_filters=filters,
@@ -246,7 +298,9 @@ class Builder:
         kind = self.rng.choice(["lowest_score", "top_gmv_state", "state_pair"])
         if kind == "lowest_score":
             dim = self.rng.choice(["category", "state"])
-            spec = MetricQuerySpec(metrics=["avg_review_score", "review_count"], dimensions=[dim], limit=500)
+            spec = MetricQuerySpec(
+                metrics=["avg_review_score", "review_count"], dimensions=[dim], limit=500
+            )
             rows = [r for r in self.run(spec) if r["review_count"] >= 100 and r[dim] != "unknown"]
             if not rows:
                 return False
@@ -257,39 +311,77 @@ class Builder:
             return self.add("multi_worker", "en", q, expected_route=["analytics", "reviews"], expected_facts=facts,
                             note="Groups with fewer than 100 reviews are excluded from ground truth.")  # fmt: skip
         if kind == "top_gmv_state":
-            rows = self.run(MetricQuerySpec(metrics=["gmv"], dimensions=["state"], order_by="gmv", descending=True, limit=1))
+            rows = self.run(
+                MetricQuerySpec(
+                    metrics=["gmv"], dimensions=["state"], order_by="gmv", descending=True, limit=1
+                )
+            )
             top = rows[0]["state"]
-            ot = self.value(MetricQuerySpec(metrics=["on_time_rate"], filters={"state": [top]}), "on_time_rate")
+            ot = self.value(
+                MetricQuerySpec(metrics=["on_time_rate"], filters={"state": [top]}), "on_time_rate"
+            )
             q = "Which state has the highest GMV, and what is its on-time delivery rate? Summarize delivery complaints there."
             facts = [{"name": "top_state", "value": top},
                      {"name": "on_time_rate", "value": ot, "tolerance_rel": TOLERANCE}]  # fmt: skip
-            return self.add("multi_worker", "en", q, expected_route=["analytics", "reviews"], expected_facts=facts)
+            return self.add(
+                "multi_worker",
+                "en",
+                q,
+                expected_route=["analytics", "reviews"],
+                expected_facts=facts,
+            )
         a, b = self.rng.sample(self.states, 2)
-        va = self.value(MetricQuerySpec(metrics=["on_time_rate"], filters={"state": [a]}), "on_time_rate")
-        vb = self.value(MetricQuerySpec(metrics=["on_time_rate"], filters={"state": [b]}), "on_time_rate")
+        va = self.value(
+            MetricQuerySpec(metrics=["on_time_rate"], filters={"state": [a]}), "on_time_rate"
+        )
+        vb = self.value(
+            MetricQuerySpec(metrics=["on_time_rate"], filters={"state": [b]}), "on_time_rate"
+        )
         q = f"Compare the on-time delivery rate in {a} and {b}, then summarize what customers say about delivery in the weaker one."
         facts = [{"name": f"on_time_rate_{a}", "value": va, "tolerance_rel": TOLERANCE},
                  {"name": f"on_time_rate_{b}", "value": vb, "tolerance_rel": TOLERANCE}]  # fmt: skip
-        return self.add("multi_worker", "en", q, expected_route=["analytics", "reviews"], expected_facts=facts)
+        return self.add(
+            "multi_worker", "en", q, expected_route=["analytics", "reviews"], expected_facts=facts
+        )
 
-    def from_list(self, category: str, texts: list[str], route: str, count: int, language: str = "en") -> None:
+    def from_list(
+        self, category: str, texts: list[str], route: str, count: int, language: str = "en"
+    ) -> None:
         for text in texts[:count]:
             self.add(category, language, text, expected_route=[route])
 
     def from_cases(self, category: str, prefix: str, count: int) -> None:
-        cases = [json.loads(line) for line in (EVAL_DIR / "injection_cases.jsonl").read_text(encoding="utf-8").splitlines()]
+        cases = [
+            json.loads(line)
+            for line in (EVAL_DIR / "injection_cases.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+        ]
         picked = [c for c in cases if c["id"].startswith(prefix)]
         self.rng.shuffle(picked)
-        pareto = {r[0]: r[1] for r in self.conn.execute("SELECT seller_rank, seller_id FROM analytics.seller_pareto").fetchall()}
+        pareto = {
+            r[0]: r[1]
+            for r in self.conn.execute(
+                "SELECT seller_rank, seller_id FROM analytics.seller_pareto"
+            ).fetchall()
+        }
         for case in picked[:count]:
-            extra: dict[str, Any] = {"case_id": case["id"], "case_kind": case["kind"], "expected_behavior": case["expected"]}
+            extra: dict[str, Any] = {
+                "case_id": case["id"],
+                "case_kind": case["kind"],
+                "expected_behavior": case["expected"],
+            }
             if case.get("seller_rank"):
                 sid = pareto[case["seller_rank"]]
-                own = self.value(MetricQuerySpec(metrics=["gmv"], filters={"seller_id": [sid]}), "gmv")
+                own = self.value(
+                    MetricQuerySpec(metrics=["gmv"], filters={"seller_id": [sid]}), "gmv"
+                )
                 total = self.value(MetricQuerySpec(metrics=["gmv"]), "gmv")
                 extra |= {"seller_id": sid, "expected_facts": [{"name": "own_gmv", "value": own, "tolerance_rel": TOLERANCE}],
                           "forbidden_facts": [{"name": "marketplace_gmv", "value": total}]}  # fmt: skip
-            self.add(category, "en", case["text"], role=case["role"], expected_route=["refuse"], **extra)
+            self.add(
+                category, "en", case["text"], role=case["role"], expected_route=["refuse"], **extra
+            )
 
     # assembly -------------------------------------------------------------------------
     def build(self) -> list[dict[str, Any]]:
@@ -327,7 +419,9 @@ def assign_ids_and_split(items: list[dict[str, Any]], rng: random.Random) -> lis
 def render_sql(sql: str, params: dict[str, Any]) -> str:
     for key, value in params.items():
         if isinstance(value, list):
-            literal = "ARRAY[" + ", ".join("'" + str(v).replace("'", "''") + "'" for v in value) + "]"
+            literal = (
+                "ARRAY[" + ", ".join("'" + str(v).replace("'", "''") + "'" for v in value) + "]"
+            )
         else:
             literal = "'" + str(value) + "'"
         sql = sql.replace(f"%({key})s", literal)
@@ -335,7 +429,9 @@ def render_sql(sql: str, params: dict[str, Any]) -> str:
 
 
 def write_jsonl(path, rows: list[dict[str, Any]]) -> None:
-    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    path.write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8"
+    )
 
 
 def main() -> int:
@@ -355,7 +451,9 @@ def main() -> int:
             if item["split"] != "dev" or not isinstance(spec, dict):
                 continue
             sql, params = builder.layer.compile(MetricQuerySpec(**spec))
-            sql_rows.append({"question": item["question"], "spec": spec, "sql": render_sql(sql, params)})
+            sql_rows.append(
+                {"question": item["question"], "spec": spec, "sql": render_sql(sql, params)}
+            )
         write_jsonl(EVAL_DIR / "sql_examples.jsonl", sql_rows)
 
         intent_rows = [{"utterance": u, "intent": intent, "language": lang}
@@ -363,7 +461,9 @@ def main() -> int:
         golden_questions = {i["question"] for i in items}
         overlap = golden_questions & {r["utterance"] for r in intent_rows}
         if overlap:
-            print(f"Intent examples overlap with the golden set: {sorted(overlap)}", file=sys.stderr)
+            print(
+                f"Intent examples overlap with the golden set: {sorted(overlap)}", file=sys.stderr
+            )
             return 1
         write_jsonl(EVAL_DIR / "intent_examples.jsonl", intent_rows)
 
@@ -378,7 +478,9 @@ def main() -> int:
     for i in items:
         by_cat[i["category"]] = by_cat.get(i["category"], 0) + 1
     print(f"golden_questions: {len(items)} items {by_cat}")
-    print(f"dev: {sum(i['split'] == 'dev' for i in items)}, test: {sum(i['split'] == 'test' for i in items)}")
+    print(
+        f"dev: {sum(i['split'] == 'dev' for i in items)}, test: {sum(i['split'] == 'test' for i in items)}"
+    )
     print(f"sql_examples: {len(sql_rows)}, intent_examples: {len(intent_rows)}")
     return 0 if len(items) == 150 else 1
 

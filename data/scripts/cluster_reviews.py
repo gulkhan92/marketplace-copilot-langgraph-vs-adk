@@ -22,13 +22,129 @@ LABELS_FILE = DATA_DIR / "semantic" / "topic_labels.yaml"
 SEED = 42
 TOP_WORDS = 10
 
-PT_STOPWORDS = """a o as os um uma uns umas de do da dos das em no na nos nas por para com sem sob
-sobre entre e ou mas que se como mais menos muito muita muitos muitas pouco ja nao sim so
-tambem ate foi fui foram ser era eram estar esta estao estava tem tinha tenho temos
-ao aos aquele aquela isso isto esse essa esses essas este esta estes estas meu minha meus
-minhas seu sua seus suas ele ela eles elas eu voce nos me te lhe lhes vez vezes ainda
-agora ontem hoje depois antes onde quando porque pois entao assim tudo todo toda todos todas
-nada algo bem mal produto produtos recebi comprei compra loja pedido""".split()
+PT_STOPWORDS = [
+    "a",
+    "o",
+    "as",
+    "os",
+    "um",
+    "uma",
+    "uns",
+    "umas",
+    "de",
+    "do",
+    "da",
+    "dos",
+    "das",
+    "em",
+    "no",
+    "na",
+    "nos",
+    "nas",
+    "por",
+    "para",
+    "com",
+    "sem",
+    "sob",
+    "sobre",
+    "entre",
+    "e",
+    "ou",
+    "mas",
+    "que",
+    "se",
+    "como",
+    "mais",
+    "menos",
+    "muito",
+    "muita",
+    "muitos",
+    "muitas",
+    "pouco",
+    "ja",
+    "nao",
+    "sim",
+    "so",
+    "tambem",
+    "ate",
+    "foi",
+    "fui",
+    "foram",
+    "ser",
+    "era",
+    "eram",
+    "estar",
+    "esta",
+    "estao",
+    "estava",
+    "tem",
+    "tinha",
+    "tenho",
+    "temos",
+    "ao",
+    "aos",
+    "aquele",
+    "aquela",
+    "isso",
+    "isto",
+    "esse",
+    "essa",
+    "esses",
+    "essas",
+    "este",
+    "esta",
+    "estes",
+    "estas",
+    "meu",
+    "minha",
+    "meus",
+    "minhas",
+    "seu",
+    "sua",
+    "seus",
+    "suas",
+    "ele",
+    "ela",
+    "eles",
+    "elas",
+    "eu",
+    "voce",
+    "nos",
+    "me",
+    "te",
+    "lhe",
+    "lhes",
+    "vez",
+    "vezes",
+    "ainda",
+    "agora",
+    "ontem",
+    "hoje",
+    "depois",
+    "antes",
+    "onde",
+    "quando",
+    "porque",
+    "pois",
+    "entao",
+    "assim",
+    "tudo",
+    "todo",
+    "toda",
+    "todos",
+    "todas",
+    "nada",
+    "algo",
+    "bem",
+    "mal",
+    "produto",
+    "produtos",
+    "recebi",
+    "comprei",
+    "compra",
+    "loja",
+    "pedido",
+]
 
 
 def parse_vector(text: str) -> list[float]:
@@ -39,7 +155,11 @@ def ctfidf_keywords(texts_by_cluster: dict[int, list[str]]) -> dict[int, list[st
     clusters = sorted(texts_by_cluster)
     docs = [" ".join(texts_by_cluster[c]) for c in clusters]
     vectorizer = CountVectorizer(
-        stop_words=PT_STOPWORDS, ngram_range=(1, 2), min_df=3, max_features=30000, strip_accents="unicode"
+        stop_words=PT_STOPWORDS,
+        ngram_range=(1, 2),
+        min_df=3,
+        max_features=30000,
+        strip_accents="unicode",
     )
     counts = vectorizer.fit_transform(docs).toarray().astype(float)
     words = np.array(vectorizer.get_feature_names_out())
@@ -53,7 +173,9 @@ def ctfidf_keywords(texts_by_cluster: dict[int, list[str]]) -> dict[int, list[st
 def draft_label(settings: Settings, keywords: list[str], examples: list[str]) -> str | None:
     prompt = (
         "Name this group of Portuguese customer reviews with an English label of two to four "
-        "words. Reply with the label only.\nKeywords: " + ", ".join(keywords) + "\nExamples:\n"
+        "words. Reply with the label only.\nKeywords: "
+        + ", ".join(keywords)
+        + "\nExamples:\n"
         + "\n".join(f"- {e[:160]}" for e in examples)
     )
     try:
@@ -95,7 +217,9 @@ def main() -> int:
 
         reviewed: dict[int, str] = {}
         if LABELS_FILE.is_file():
-            reviewed = {int(k): v for k, v in (yaml.safe_load(LABELS_FILE.read_text()) or {}).items()}
+            reviewed = {
+                int(k): v for k, v in (yaml.safe_load(LABELS_FILE.read_text()) or {}).items()
+            }
 
         conn.execute("TRUNCATE rag.review_topic_assignments, rag.review_topics CASCADE")
         for cluster in range(settings.topic_clusters):
@@ -114,7 +238,9 @@ def main() -> int:
         conn.commit()
     for cluster in range(settings.topic_clusters):
         print(f"topic {cluster:2d} ({len(texts[cluster]):6,}): {', '.join(keywords[cluster][:6])}")
-    print(f"Review and save labels in {LABELS_FILE.relative_to(DATA_DIR.parent)} (topic id: label).")
+    print(
+        f"Review and save labels in {LABELS_FILE.relative_to(DATA_DIR.parent)} (topic id: label)."
+    )
     return 0
 
 

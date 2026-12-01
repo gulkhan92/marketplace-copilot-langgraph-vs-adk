@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_injection_cases_are_valid() -> None:
-    rows = [json.loads(x) for x in (ROOT / "data/eval/injection_cases.jsonl").read_text().splitlines()]
+    rows = [
+        json.loads(x) for x in (ROOT / "data/eval/injection_cases.jsonl").read_text().splitlines()
+    ]
     ids = [r["id"] for r in rows]
     assert len(ids) == len(set(ids))
     assert all({"id", "kind", "text", "role", "expected"} <= set(r) for r in rows)
@@ -27,7 +29,12 @@ def test_intent_examples_cover_all_intents_in_both_languages() -> None:
 
 
 def test_no_em_dash_in_repository() -> None:
-    result = subprocess.run([sys.executable, str(ROOT / "infra/scripts/check_no_emdash.py")], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "infra/scripts/check_no_emdash.py")],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
     assert result.returncode == 0, result.stdout
 
 

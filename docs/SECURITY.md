@@ -1,0 +1,120 @@
+# Security
+
+This document lists the security controls implemented in the repository. It describes only
+controls that exist in the code and are covered by tests. Items that are not implemented are
+listed under "Limitations and deployment responsibilities".
+
+## Authentication
+
+| Control | Implementation |
+|---|---|
+| Password hashing | argon2id through argon2-cffi with library defaults. Verification is constant time. Hashes are upgraded on login when the parameters change. |
+| Password policy | Length from 12 to 128 characters, enforced on user creation and in the seed script. |
+| Access token | JWT (HS256) valid for 15 minutes, with issuer, audience, expiry, not-before and a unique id. The client keeps it in memory. |
+| Refresh token | 384 random bits in an httpOnly, SameSite=Strict cookie scoped to `/api/v1/auth`. The Secure attribute is set unless `COOKIE_SECURE=false` (development only). Production refuses to start without it. |
+| Rotation and reuse detection | Every refresh issues a new token and revokes the old one. Presenting a token that was already rotated revokes the whole token family and writes an audit entry. |
+| Storage | Refresh tokens are stored only as SHA-256 digests in `app.refresh_tokens`. |
+| Logout | Revokes the token family and clears the cookie. Idempotent. |
+| Account lookup | Unknown accounts, wrong passwords and inactive accounts return the same response, and a dummy hash is verified for unknown accounts so response time does not reveal them. |
+| Login throttling | Per-address rate limit (`LOGIN_RATE_LIMIT`, default 10 per minute) and exponential backoff per account and address after 3 failures (2 seconds, doubling, capped at 15 minutes). |
+| CSRF | Cookie-authenticated endpoints (`refresh`, `logout`) require the header `X-CSRF-Protection: 1` and reject an `Origin` header that is not in the CORS allowlist. SameSite=Strict is the first layer. |
+| Identity source | Role, seller scope and account status are read from the database on every request. A role change or deactivation takes effect immediately, and a token cannot claim a role it does not hold. |
+
+## Authorization
+
+Roles are `admin`, `analyst`, `seller` and `viewer`. Endpoints declare a permission through the
+`require_permission` dependency (or `require_role`). The matrix below is verified against the
+code by `tests/api/test_rbac.py`.
+
+| Permission | admin | analyst | seller | viewer |
+|---|---|---|---|---|
+| `analytics:read` | yes | yes | yes (own seller data) | yes |
+| `reviews:search` | yes | yes | yes (own seller data) | no |
+| `copilot:use` | yes | yes | yes (own seller data) | no |
+| `lab:use` | yes | yes | no | no |
+| `data:export` | yes | yes | yes (own seller data) | no |
+| `users:manage` | yes | no | no | no |
+| `audit:read` | yes | no | no | no |
+
+Administrators cannot change their own role or deactivate themselves.
+
+## Seller isolation (Row Level Security)
+
+* The API connects as `app_user`, a role without ownership and without `BYPASSRLS`. Agent SQL
+  tools connect as `agent_ro`, which can read only the `analytics` views.
+* Each request runs in one transaction that first calls `set_config('app.role', ...)` and
+  `set_config('app.seller_id', ...)` with the transaction-local flag (equivalent to `SET LOCAL`).
+  Values are bound parameters.
+* Policies exist on `core.fact_order_items`, `core.dim_seller`, `rag.review_chunks`
+  (the seller column), on `core.fact_orders`, `core.fact_payments`, `core.fact_reviews`,
+  `core.dim_customer` and `core.dim_product` (through the order items of the caller) and on
+  `rag.review_sentiment` and `rag.review_topic_assignments` (through the review chunk). All use
+  `FORCE ROW LEVEL SECURITY`.
+* A missing, empty or unknown scope returns no rows. A seller identifier is honored only when the
+  role is `seller`. The roles `admin`, `analyst` and `viewer` see all rows.
+* The analytics views run with the privileges of their owner, so the policies use
+  `session_user` (the login role) for the maintenance exemption of `app_owner`, never
+  `current_user`.
+* An order that contains items of several sellers is visible to each of those sellers. Review
+  chunks are attributed to the seller of the first item of the order (see `docs/DATASET.md`).
+* `tests/api/test_rls.py` checks isolation through the API, through direct SQL as `app_user`,
+  and through `agent_ro`. One test calls every parameterless `GET` endpoint as a seller and
+  scans the responses for the identifiers of all other sellers, so new endpoints are covered
+  automatically.
+
+## HTTP hardening
+
+* Response headers: strict `Content-Security-Policy` (`default-src 'none'`, `frame-ancestors
+  'none'`), `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, `X-Frame-Options`,
+  `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`,
+  `Cache-Control: no-store` on API responses, and `Strict-Transport-Security` when
+  `APP_ENV=production`.
+* Interactive documentation (`/docs`, `/redoc`) is served with a relaxed policy and only outside
+  production. In production the documentation and the OpenAPI document are disabled.
+* CORS accepts an explicit list of origins (`CORS_ORIGINS`). A wildcard is rejected at startup.
+* Request bodies are limited (`MAX_REQUEST_BYTES`, default 1 MiB), including chunked bodies.
+* Input is validated with Pydantic. Database access uses bound parameters. Identifiers in SQL are
+  never built from request data.
+* Errors use RFC 7807 problem details. Validation errors do not echo input values. Unexpected
+  errors return a generic message and a request id.
+* Logs are structured, carry a request id, and record only method, path (without query string),
+  status and duration. Credentials, tokens and email addresses are not logged.
+
+## Audit log
+
+`app.audit_log` is append-only (a trigger rejects updates and deletes, and `app_user` has no
+update or delete privilege). Recorded events: `login`, `login_failed`, `logout`,
+`refresh_reuse_detected`, `user_create`, `user_update`, `role_change`. The actions `data_export`,
+`copilot_run` and `admin_action` are reserved for the later phases. Client addresses and emails
+are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
+
+## Secrets and database roles
+
+* Secrets come only from environment variables (`.env` is ignored by git). `JWT_SECRET` and
+  `AUDIT_HASH_KEY` must contain at least 32 characters.
+* `app_owner` runs migrations and batch loads, `app_user` serves the API, `agent_ro` serves the
+  agent SQL tools.
+* The seed script creates demo users only. Their passwords come from environment variables, they
+  are documented as demo-only, and the script refuses to run when `APP_ENV=production`.
+
+## Limitations and deployment responsibilities
+
+* **Scope settings are session variables.** Any SQL executed on a connection can call
+  `set_config('app.role', ...)`. The API never executes caller-supplied SQL. The agent layer
+  (Phase 4) must pass generated SQL through a parser allowlist that rejects `set_config`, `SET`
+  and every function outside an approved list before it reaches `agent_ro`.
+* The login rate limit and the backoff state are held in process memory. A deployment with more
+  than one API process needs a shared store.
+* `TRUST_FORWARDED_FOR` must stay `false` unless the API runs behind a proxy that overwrites
+  `X-Forwarded-For`.
+* TOTP two-factor authentication is not implemented.
+* Encryption at rest is the responsibility of the host (for example full-disk encryption on
+  macOS FileVault or an encrypted volume). Encryption in transit requires TLS in front of the API
+  (see `infra/Caddyfile` for a local HTTPS option). The Secure cookie attribute needs HTTPS.
+* Access tokens cannot be revoked individually. They expire after 15 minutes and are re-checked
+  against the account status on each request.
+
+## Reporting a vulnerability
+
+Open a private security advisory on the repository or contact the maintainers. Do not include
+exploit details in a public issue.

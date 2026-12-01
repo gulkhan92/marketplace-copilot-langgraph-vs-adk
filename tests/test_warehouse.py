@@ -30,7 +30,9 @@ def test_gmv_matches_independent_pandas_calculation(warehouse, synthetic_dir: Pa
 
 
 def test_monthly_orders_match_pandas(warehouse, synthetic_dir: Path) -> None:
-    orders = pd.read_csv(synthetic_dir / "olist_orders_dataset.csv", parse_dates=["order_purchase_timestamp"])
+    orders = pd.read_csv(
+        synthetic_dir / "olist_orders_dataset.csv", parse_dates=["order_purchase_timestamp"]
+    )
     valid = orders[~orders["order_status"].isin(["canceled", "unavailable"])]
     expected = valid.groupby(valid["order_purchase_timestamp"].dt.to_period("M")).size()
     layer = SemanticLayer.load()
@@ -63,7 +65,12 @@ def test_every_metric_executes_with_grain_where_supported(warehouse) -> None:
 def test_source_data_quirks_are_handled(warehouse) -> None:
     with connect() as conn:
         # repeated review_id across two orders keeps both rows
-        assert conn.execute("SELECT count(*) FROM core.fact_reviews WHERE review_id = 'r_dup'").fetchone()[0] == 2
+        assert (
+            conn.execute(
+                "SELECT count(*) FROM core.fact_reviews WHERE review_id = 'r_dup'"
+            ).fetchone()[0]
+            == 2
+        )
         # null category becomes unknown, untranslated category keeps its Portuguese name
         cats = {r[0] for r in conn.execute("SELECT category_en FROM core.dim_product")}
         assert "unknown" in cats and "categoria_sem_traducao" in cats and "health_beauty" in cats
@@ -121,17 +128,21 @@ def test_agent_role_can_only_read_analytics(warehouse) -> None:
     from _common import Settings
 
     s = Settings()
-    with connect() as owner:
-        owner.execute("ALTER ROLE agent_ro PASSWORD 'agent-test'")
-        owner.commit()
-    dsn = f"postgresql://agent_ro:agent-test@{s.postgres_host}:{s.postgres_port}/{s.postgres_db}"
+    dsn = f"postgresql://agent_ro:{s.agent_ro_password}@{s.postgres_host}:{s.postgres_port}/{s.postgres_db}"
     with psycopg.connect(dsn) as conn:
+        conn.execute("SELECT set_config('app.role', 'analyst', true)")
         assert conn.execute("SELECT count(*) FROM analytics.orders_enriched").fetchone()[0] > 0
+        conn.rollback()
+        # Without a scope Row Level Security returns no rows.
+        assert conn.execute("SELECT count(*) FROM analytics.orders_enriched").fetchone()[0] == 0
+        conn.rollback()
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("SELECT 1 FROM core.fact_orders LIMIT 1")
 
 
 def test_dim_date_marks_black_friday(warehouse) -> None:
     with connect() as conn:
-        row = conn.execute("SELECT date_key FROM core.dim_date WHERE holiday_name = 'Black Friday' AND year = 2017").fetchone()
+        row = conn.execute(
+            "SELECT date_key FROM core.dim_date WHERE holiday_name = 'Black Friday' AND year = 2017"
+        ).fetchone()
     assert str(row[0]) == "2017-11-24"

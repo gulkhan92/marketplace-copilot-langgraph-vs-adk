@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        test test-db lint check-emdash
+        db-seed api https test test-db lint check-emdash
 
 PY = uv run python
 
@@ -35,6 +35,15 @@ data-reference:
 SOURCE ?= raw
 data-load:
 	$(PY) data/scripts/load_warehouse.py --source $(SOURCE)
+
+db-seed:
+	cd apps/api && uv run python -m marketplace_api.seed
+
+api:
+	cd apps/api && uv run python -m marketplace_api
+
+https:
+	./infra/scripts/local_https.sh run
 
 data-sample:
 	$(PY) data/scripts/build_sample.py

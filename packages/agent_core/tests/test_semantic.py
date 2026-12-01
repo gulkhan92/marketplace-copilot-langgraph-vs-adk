@@ -65,10 +65,16 @@ def test_unknown_names_rejected(layer: SemanticLayer) -> None:
 
 
 def test_commission_parameter(layer: SemanticLayer) -> None:
-    sql, _ = layer.compile(MetricQuerySpec(metrics=["estimated_commission_revenue"], parameters={"commission_rate": 0.15}))
+    sql, _ = layer.compile(
+        MetricQuerySpec(
+            metrics=["estimated_commission_revenue"], parameters={"commission_rate": 0.15}
+        )
+    )
     assert "0.15" in sql
 
 
 def test_seller_pareto_not_date_filterable(layer: SemanticLayer) -> None:
     with pytest.raises(SemanticError):
-        layer.compile(MetricQuerySpec(metrics=["top_10pct_seller_revenue_share"], date_from="2017-01-01"))
+        layer.compile(
+            MetricQuerySpec(metrics=["top_10pct_seller_revenue_share"], date_from="2017-01-01")
+        )

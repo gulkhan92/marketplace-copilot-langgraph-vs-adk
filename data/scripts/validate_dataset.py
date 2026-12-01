@@ -29,7 +29,9 @@ def load(source: Path = RAW_DIR) -> dict[str, pd.DataFrame]:
 
 
 def null_rates(frames: dict[str, pd.DataFrame]) -> dict[str, dict[str, float]]:
-    return {t: {c: round(float(v), 4) for c, v in df.isna().mean().items()} for t, df in frames.items()}
+    return {
+        t: {c: round(float(v), 4) for c, v in df.isna().mean().items()} for t, df in frames.items()
+    }
 
 
 def key_uniqueness(frames: dict[str, pd.DataFrame]) -> dict[str, dict[str, Any]]:
@@ -48,7 +50,9 @@ def key_uniqueness(frames: dict[str, pd.DataFrame]) -> dict[str, dict[str, Any]]
         duplicates = int(frames[table].duplicated(subset=cols).sum())
         out[table] = {"key": cols, "duplicate_rows": duplicates}
     reviews = frames["order_reviews"]
-    out["order_reviews"]["duplicate_review_id_values"] = int(reviews["review_id"].duplicated().sum())
+    out["order_reviews"]["duplicate_review_id_values"] = int(
+        reviews["review_id"].duplicated().sum()
+    )
     out["order_reviews"]["orders_with_multiple_reviews"] = int(
         (reviews.groupby("order_id").size() > 1).sum()
     )
@@ -190,8 +194,12 @@ def main() -> int:
     }
     suffix = "" if args.source == "raw" else "_sample"
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    (PROCESSED_DIR / f"validation_report{suffix}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    (PROCESSED_DIR / f"validation_report{suffix}.md").write_text(render_markdown(report), encoding="utf-8")
+    (PROCESSED_DIR / f"validation_report{suffix}.json").write_text(
+        json.dumps(report, indent=2), encoding="utf-8"
+    )
+    (PROCESSED_DIR / f"validation_report{suffix}.md").write_text(
+        render_markdown(report), encoding="utf-8"
+    )
     orphan_total = sum(report["referential_integrity"].values())
     print(f"Report written to data/processed/. Orphan rows: {orphan_total}")
     return 0

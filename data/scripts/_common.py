@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-
 from typing import TYPE_CHECKING
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -42,6 +41,8 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     postgres_db: str = "marketplace"
     app_owner_password: str = ""
+    app_user_password: str = ""
+    agent_ro_password: str = ""
     kaggle_dataset: str = "olistbr/brazilian-ecommerce"
     embedding_model: str = "BAAI/bge-m3"
     embedding_batch_size: int = 32

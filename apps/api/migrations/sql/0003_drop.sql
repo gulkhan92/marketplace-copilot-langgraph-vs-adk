@@ -1,0 +1,23 @@
+-- Removes the row level security policies and helper functions. The tables are dropped by
+-- the earlier migrations.
+ALTER TABLE rag.review_topic_assignments NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE rag.review_topic_assignments DISABLE ROW LEVEL SECURITY;
+ALTER TABLE rag.review_sentiment NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE rag.review_sentiment DISABLE ROW LEVEL SECURITY;
+ALTER TABLE rag.review_chunks NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE rag.review_chunks DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.dim_product NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.dim_product DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.dim_customer NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.dim_customer DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_reviews NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_reviews DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_payments NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_payments DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_orders NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_orders DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.dim_seller NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.dim_seller DISABLE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_order_items NO FORCE ROW LEVEL SECURITY;
+ALTER TABLE core.fact_order_items DISABLE ROW LEVEL SECURITY;
+DROP SCHEMA IF EXISTS sec CASCADE;

@@ -25,12 +25,21 @@ def scalar(conn: psycopg.Connection, sql: str) -> object:
 
 def run_checks(conn: psycopg.Connection) -> list[Check]:
     pairs = {
-        "customers": ("SELECT count(*) FROM raw.customers", "SELECT count(*) FROM core.dim_customer"),
+        "customers": (
+            "SELECT count(*) FROM raw.customers",
+            "SELECT count(*) FROM core.dim_customer",
+        ),
         "sellers": ("SELECT count(*) FROM raw.sellers", "SELECT count(*) FROM core.dim_seller"),
         "products": ("SELECT count(*) FROM raw.products", "SELECT count(*) FROM core.dim_product"),
         "orders": ("SELECT count(*) FROM raw.orders", "SELECT count(*) FROM core.fact_orders"),
-        "order_items": ("SELECT count(*) FROM raw.order_items", "SELECT count(*) FROM core.fact_order_items"),
-        "payments": ("SELECT count(*) FROM raw.order_payments", "SELECT count(*) FROM core.fact_payments"),
+        "order_items": (
+            "SELECT count(*) FROM raw.order_items",
+            "SELECT count(*) FROM core.fact_order_items",
+        ),
+        "payments": (
+            "SELECT count(*) FROM raw.order_payments",
+            "SELECT count(*) FROM core.fact_payments",
+        ),
         "reviews (distinct review_id, order_id)": (
             "SELECT count(*) FROM (SELECT DISTINCT review_id, order_id FROM raw.order_reviews) d",
             "SELECT count(*) FROM core.fact_reviews",

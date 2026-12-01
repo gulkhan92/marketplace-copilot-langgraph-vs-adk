@@ -1,0 +1,18 @@
+# Local HTTPS in front of the API and the web dev server, so Secure cookies work in every
+# browser. Certificates come from mkcert (see infra/scripts/local_https.sh).
+{
+	auto_https off
+}
+
+https://localhost:8443 {
+	tls infra/certs/localhost.pem infra/certs/localhost-key.pem
+
+	# Caddy overwrites X-Forwarded-For with the client address. Set TRUST_FORWARDED_FOR=true
+	# in .env only when the API is reached through this proxy.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080
+	}
+	handle {
+		reverse_proxy 127.0.0.1:5173
+	}
+}

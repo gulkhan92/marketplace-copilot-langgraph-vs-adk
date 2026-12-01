@@ -11,8 +11,8 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
-from pathlib import Path
 from datetime import date, timedelta
+from pathlib import Path
 
 import holidays
 import psycopg
@@ -32,10 +32,10 @@ def load_raw(conn: psycopg.Connection, source: Path) -> None:
     for file_name, table in OLIST_FILES.items():
         path = source / file_name
         conn.execute(f"TRUNCATE raw.{table}")
-        with path.open("rb") as handle, conn.cursor() as cur:
-            with cur.copy(f"COPY raw.{table} FROM STDIN WITH (FORMAT csv, HEADER true)") as copy:
-                while block := handle.read(1 << 20):
-                    copy.write(block)
+        copy_sql = f"COPY raw.{table} FROM STDIN WITH (FORMAT csv, HEADER true)"
+        with path.open("rb") as handle, conn.cursor() as cur, cur.copy(copy_sql) as copy:
+            while block := handle.read(1 << 20):
+                copy.write(block)
         count = conn.execute(f"SELECT count(*) FROM raw.{table}").fetchone()
         print(f"  raw.{table}: {count[0] if count else 0:,} rows")
 
@@ -186,7 +186,9 @@ def main() -> int:
     checks = load(source)
     print("Reconciliation")
     for check in checks:
-        print(f"  {'ok  ' if check.ok else 'FAIL'} {check.name}: {check.expected} vs {check.actual}")
+        print(
+            f"  {'ok  ' if check.ok else 'FAIL'} {check.name}: {check.expected} vs {check.actual}"
+        )
     return 0 if all(c.ok for c in checks) else 1
 
 

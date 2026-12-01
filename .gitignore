@@ -12,3 +12,6 @@ data/raw/
 data/processed/
 *.parquet
 .pgdata/
+
+# Local HTTPS certificates
+infra/certs/

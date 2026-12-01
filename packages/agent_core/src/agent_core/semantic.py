@@ -122,7 +122,9 @@ class SemanticLayer(BaseModel):
                     raise SemanticError(f"metric {metric.name}: forbidden token in expression")
                 for placeholder in re.findall(r"{(\w+)}", expression):
                     if placeholder not in self.parameters:
-                        raise SemanticError(f"metric {metric.name}: unknown parameter {placeholder}")
+                        raise SemanticError(
+                            f"metric {metric.name}: unknown parameter {placeholder}"
+                        )
 
     def choose_source(self, spec: MetricQuerySpec) -> str:
         """Return the first source that supports every metric, dimension and filter."""

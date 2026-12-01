@@ -23,7 +23,10 @@ def main() -> int:
     if missing:
         print("Raw files missing. Run `make data-download` first.")
         return 1
-    read = {t: pd.read_csv(RAW_DIR / f, dtype=str, keep_default_na=False) for f, t in OLIST_FILES.items()}
+    read = {
+        t: pd.read_csv(RAW_DIR / f, dtype=str, keep_default_na=False)
+        for f, t in OLIST_FILES.items()
+    }
     orders = read["orders"]
     month = orders["order_purchase_timestamp"].str.slice(0, 7)
     sampled = (
@@ -39,12 +42,16 @@ def main() -> int:
         "order_items": items,
         "order_payments": read["order_payments"][read["order_payments"]["order_id"].isin(ids)],
         "order_reviews": read["order_reviews"][read["order_reviews"]["order_id"].isin(ids)],
-        "customers": read["customers"][read["customers"]["customer_id"].isin(set(sampled["customer_id"]))],
+        "customers": read["customers"][
+            read["customers"]["customer_id"].isin(set(sampled["customer_id"]))
+        ],
         "sellers": read["sellers"][read["sellers"]["seller_id"].isin(set(items["seller_id"]))],
         "products": read["products"][read["products"]["product_id"].isin(set(items["product_id"]))],
         "category_translation": read["category_translation"],
     }
-    zips = set(out["customers"]["customer_zip_code_prefix"]) | set(out["sellers"]["seller_zip_code_prefix"])
+    zips = set(out["customers"]["customer_zip_code_prefix"]) | set(
+        out["sellers"]["seller_zip_code_prefix"]
+    )
     geo = read["geolocation"]
     geo = geo[geo["geolocation_zip_code_prefix"].isin(zips)]
     out["geolocation"] = geo.groupby("geolocation_zip_code_prefix").head(GEO_ROWS_PER_PREFIX)

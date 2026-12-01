@@ -1,0 +1,31 @@
+"""Per-address rate limiting with slowapi."""
+
+from __future__ import annotations
+
+from slowapi import Limiter
+from starlette.requests import Request
+
+
+def remote_address(request: Request) -> str:
+    settings = request.app.state.settings
+    if settings.trust_forwarded_for:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+limiter = Limiter(key_func=remote_address, headers_enabled=False)
+
+
+_login_limit = "10/minute"
+
+
+def configure_login_limit(value: str) -> None:
+    global _login_limit  # noqa: PLW0603
+    _login_limit = value
+
+
+def login_limit() -> str:
+    """Resolved on every request so the configured value applies."""
+    return _login_limit

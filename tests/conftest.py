@@ -4,6 +4,7 @@ warehouse is never touched. See `make test-db`."""
 
 from __future__ import annotations
 
+import contextlib
 import os
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "data" / "scripts"))
 sys.path.insert(0, str(ROOT / "tests" / "fixtures"))
+sys.path.insert(0, str(ROOT / "apps" / "api"))
 
 
 @pytest.fixture(scope="session")
@@ -41,11 +43,17 @@ def warehouse(synthetic_dir: Path):
     os.environ.update(overrides)
     env = dict(os.environ)
     api = ROOT / "apps" / "api"
-    try:
-        subprocess.run([sys.executable, "-m", "alembic", "downgrade", "base"], cwd=api, env=env, check=True, capture_output=True)
-    except subprocess.CalledProcessError:
-        pass
-    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=api, env=env, check=True)
+    with contextlib.suppress(subprocess.CalledProcessError):
+        subprocess.run(
+            [sys.executable, "-m", "alembic", "downgrade", "base"],
+            cwd=api,
+            env=env,
+            check=True,
+            capture_output=True,
+        )
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=api, env=env, check=True
+    )
     import load_warehouse
 
     checks = load_warehouse.load(synthetic_dir)

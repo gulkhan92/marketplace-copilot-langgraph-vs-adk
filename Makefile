@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        db-seed api https test test-db lint check-emdash
+        db-seed api https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -44,6 +44,15 @@ api:
 
 https:
 	./infra/scripts/local_https.sh run
+
+perf-db:
+	./infra/scripts/perf_db.sh
+
+perf-seed:
+	cd apps/api && POSTGRES_DB=marketplace_perf uv run python -m perf.seed_perf
+
+perf:
+	cd apps/api && POSTGRES_DB=marketplace_perf uv run python -m perf.bench
 
 data-sample:
 	$(PY) data/scripts/build_sample.py

@@ -40,8 +40,11 @@ Administrators cannot change their own role or deactivate themselves.
 
 ## Seller isolation (Row Level Security)
 
-* The API connects as `app_user`, a role without ownership and without `BYPASSRLS`. Agent SQL
-  tools connect as `agent_ro`, which can read only the `analytics` views.
+* Sellers are served by `app_user`, a role without ownership and without `BYPASSRLS`, so every
+  policy applies. Requests of roles that may read every row (admin, analyst, viewer) use
+  `app_full`, which inherits the privileges of `app_user`, owns nothing and bypasses the policies.
+  The pool is chosen from the role stored in the database, never from the token. See ADR 005.
+  Agent SQL tools connect as `agent_ro`, which can read only the `analytics` views.
 * Each request runs in one transaction that first calls `set_config('app.role', ...)` and
   `set_config('app.seller_id', ...)` with the transaction-local flag (equivalent to `SET LOCAL`).
   Values are bound parameters.
@@ -50,6 +53,8 @@ Administrators cannot change their own role or deactivate themselves.
   `core.dim_customer` and `core.dim_product` (through the order items of the caller) and on
   `rag.review_sentiment` and `rag.review_topic_assignments` (through the review chunk). All use
   `FORCE ROW LEVEL SECURITY`.
+* Roles that see every row read `analytics_full`, a materialized copy of the analytics views owned
+  by a role that bypasses the policies. Only `app_full` can read it. Sellers and `agent_ro` cannot.
 * A missing, empty or unknown scope returns no rows. A seller identifier is honored only when the
   role is `seller`. The roles `admin`, `analyst` and `viewer` see all rows.
 * The analytics views run with the privileges of their owner, so the policies use
@@ -92,8 +97,8 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 
 * Secrets come only from environment variables (`.env` is ignored by git). `JWT_SECRET` and
   `AUDIT_HASH_KEY` must contain at least 32 characters.
-* `app_owner` runs migrations and batch loads, `app_user` serves the API, `agent_ro` serves the
-  agent SQL tools.
+* `app_owner` runs migrations and batch loads, `app_user` serves seller requests, `app_full`
+  serves requests of roles that see every row, `agent_ro` serves the agent SQL tools.
 * The seed script creates demo users only. Their passwords come from environment variables, they
   are documented as demo-only, and the script refuses to run when `APP_ENV=production`.
 

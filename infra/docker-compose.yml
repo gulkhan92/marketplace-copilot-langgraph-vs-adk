@@ -10,6 +10,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-marketplace}
       APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:?set in .env}
       APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
+      APP_FULL_PASSWORD: ${APP_FULL_PASSWORD:?set in .env}
       AGENT_RO_PASSWORD: ${AGENT_RO_PASSWORD:?set in .env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
@@ -32,6 +33,7 @@ services:
       POSTGRES_DB: marketplace_test
       APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:?set in .env}
       APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
+      APP_FULL_PASSWORD: ${APP_FULL_PASSWORD:?set in .env}
       AGENT_RO_PASSWORD: ${AGENT_RO_PASSWORD:?set in .env}
     ports:
       - "127.0.0.1:5434:5432"

@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     postgres_port: int = 5432
     postgres_db: str = "marketplace"
     app_user_password: str = ""
+    app_full_password: str = ""
     app_owner_password: str = ""
     db_pool_size: int = 10
 
@@ -45,6 +46,15 @@ class Settings(BaseSettings):
     login_backoff_base_seconds: float = Field(default=2.0, gt=0)
     login_backoff_max_seconds: float = Field(default=900.0, gt=0)
     rate_limit_enabled: bool = True
+
+    analytics_cache_ttl_seconds: int = Field(default=60, ge=0)
+    analytics_cache_max_entries: int = Field(default=512, ge=1)
+    public_stats_ttl_seconds: int = Field(default=300, ge=0)
+    public_rate_limit: str = "60/minute"
+    search_embeddings: Literal["auto", "off"] = "auto"
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_batch_size: int = 32
+    export_max_rows: int = Field(default=10_000, ge=1, le=10_000)
 
     max_request_bytes: int = Field(default=1_048_576, ge=1024)
     trust_forwarded_for: bool = False
@@ -82,9 +92,10 @@ class Settings(BaseSettings):
     def docs_enabled(self) -> bool:
         return not self.is_production
 
-    def database_url(self) -> str:
+    def database_url(self, role: str = "app_user") -> str:
+        password = self.app_full_password if role == "app_full" else self.app_user_password
         return (
-            f"postgresql+asyncpg://app_user:{quote(self.app_user_password, safe='')}"
+            f"postgresql+asyncpg://{role}:{quote(password, safe='')}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 

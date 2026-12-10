@@ -37,6 +37,8 @@ def make_settings(**overrides: object) -> Settings:
         "login_rate_limit": "1000/minute",
         "cors_origins": ["http://localhost:5173"],
         "db_pool_size": 3,
+        "search_embeddings": "off",
+        "analytics_cache_ttl_seconds": 60,
     }
     values.update(overrides)
     return Settings(**values)  # type: ignore[arg-type]
@@ -154,3 +156,9 @@ async def token_for(client: httpx.AsyncClient, role: str) -> str:
 
 def bearer(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+async def get_json(client: httpx.AsyncClient, path: str, token: str, **params: object) -> dict:
+    response = await client.get(path, headers=bearer(token), params=params or None)
+    assert response.status_code == 200, (path, response.status_code, response.text)
+    return response.json()

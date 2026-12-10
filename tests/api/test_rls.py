@@ -130,7 +130,7 @@ async def test_every_get_endpoint_hides_other_sellers_from_a_seller(
     assert "/api/v1/me/data-scope" in paths
     for path in paths:
         response = await client.get(path, headers=headers)
-        assert response.status_code in (200, 403), (path, response.status_code)
+        assert response.status_code in (200, 403, 409, 422), (path, response.status_code)
         for other in others:
             assert other not in response.text, (path, other)
 

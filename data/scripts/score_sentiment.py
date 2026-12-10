@@ -53,6 +53,8 @@ def main() -> int:
             conn.commit()
             print(f"  {min(start + len(block), len(pending)):,}/{len(pending):,}", flush=True)
 
+        conn.execute("SELECT sec.refresh_analytics()")
+        conn.commit()
         rows = conn.execute(
             "SELECT c.score, s.label, count(*) FROM rag.review_chunks c "
             "JOIN rag.review_sentiment s USING (chunk_id) GROUP BY 1, 2 ORDER BY 1, 2"

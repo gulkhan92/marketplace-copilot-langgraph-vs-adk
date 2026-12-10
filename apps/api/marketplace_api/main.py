@@ -5,24 +5,35 @@ from __future__ import annotations
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+from agent_core.semantic import SemanticLayer
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
 from . import __version__
+from .analytics.cache import ResponseCache
+from .analytics.engine import MetricEngine
+from .analytics.reviews import EmbeddingService
 from .config import Settings, get_settings
 from .db import Database
 from .errors import install_error_handlers
 from .logging_setup import configure_logging
 from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
-from .rate_limit import configure_login_limit, limiter
-from .routers import admin, auth, health, scope
+from .rate_limit import configure_login_limit, configure_public_limit, limiter
+from .routers import admin, analytics, auth, exports, health, meta, reviews, scope
 from .security.throttle import LoginThrottle
 
 TAGS = [
     {"name": "health", "description": "Liveness and readiness probes."},
     {"name": "auth", "description": "Sign in, token refresh, sign out and the current user."},
     {"name": "data scope", "description": "Rows visible to the caller under Row Level Security."},
+    {
+        "name": "analytics",
+        "description": "Revenue, orders, customers, delivery and seller analytics.",
+    },
+    {"name": "reviews", "description": "Review search, topics and sentiment."},
+    {"name": "meta", "description": "Filter values, metric catalogue and public statistics."},
+    {"name": "exports", "description": "Audited CSV exports (permission data:export)."},
     {"name": "admin", "description": "User management and the audit log (administrators only)."},
 ]
 
@@ -53,7 +64,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
-    app.state.db = Database(settings.database_url(), settings.db_pool_size)
+    app.state.db = Database(
+        settings.database_url(),
+        settings.db_pool_size,
+        settings.database_url("app_full") if settings.app_full_password else None,
+    )
     app.state.throttle = LoginThrottle(
         settings.login_free_attempts,
         settings.login_backoff_base_seconds,
@@ -62,6 +77,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.limiter = limiter
     limiter.enabled = settings.rate_limit_enabled
     configure_login_limit(settings.login_rate_limit)
+    configure_public_limit(settings.public_rate_limit)
+    app.state.metric_engine = MetricEngine(SemanticLayer.load())
+    app.state.response_cache = ResponseCache(settings.analytics_cache_max_entries)
+    app.state.embedder = EmbeddingService(
+        settings.embedding_model,
+        settings.embedding_batch_size,
+        settings.search_embeddings == "auto",
+    )
 
     install_error_handlers(app)
 
@@ -69,6 +92,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     v1.include_router(health.router)
     v1.include_router(auth.router)
     v1.include_router(scope.router)
+    v1.include_router(analytics.router)
+    v1.include_router(reviews.router)
+    v1.include_router(meta.router)
+    v1.include_router(exports.router)
     v1.include_router(admin.router)
     app.include_router(v1)
 

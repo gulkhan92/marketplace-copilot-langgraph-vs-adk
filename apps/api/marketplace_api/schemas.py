@@ -37,6 +37,20 @@ class TokenResponse(BaseModel):
 
 
 class UserProfile(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "user_id": "0b5f1f0e-7e0a-4d57-9d4c-1c7f2b7a6a10",
+                    "email": "analyst@example.com",
+                    "display_name": "Demo Analyst",
+                    "role": "analyst",
+                    "seller_id": None,
+                    "permissions": ["analytics:read", "copilot:use"],
+                }
+            ]
+        }
+    )
     user_id: uuid.UUID
     email: str
     display_name: str
@@ -46,6 +60,20 @@ class UserProfile(BaseModel):
 
 
 class DataScope(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "role": "seller",
+                    "seller_id": "4a3ca9315b744ce9f8e9374361493884",
+                    "order_items": 1850,
+                    "orders": 1700,
+                    "sellers": 1,
+                    "review_chunks": 640,
+                }
+            ]
+        }
+    )
     """Number of rows visible to the caller. Demonstrates Row Level Security."""
 
     role: str
@@ -57,6 +85,21 @@ class DataScope(BaseModel):
 
 
 class AdminUser(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "user_id": "0b5f1f0e-7e0a-4d57-9d4c-1c7f2b7a6a10",
+                    "email": "analyst@example.com",
+                    "display_name": "Demo Analyst",
+                    "role": "analyst",
+                    "seller_id": None,
+                    "is_active": True,
+                    "created_at": "2026-12-01T10:00:00Z",
+                }
+            ]
+        }
+    )
     user_id: uuid.UUID
     email: str
     display_name: str
@@ -91,6 +134,9 @@ class UserCreate(BaseModel):
 
 
 class UserUpdate(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"role": "analyst", "is_active": True}]}
+    )
     role: str | None = None
     seller_id: str | None = None
     is_active: bool | None = None
@@ -101,6 +147,20 @@ class UserUpdate(BaseModel):
 
 
 class AuditEntry(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "audit_id": 42,
+                    "ts": "2026-12-01T10:00:00Z",
+                    "actor_id": "0b5f1f0e-7e0a-4d57-9d4c-1c7f2b7a6a10",
+                    "action": "login",
+                    "resource": None,
+                    "detail": {},
+                }
+            ]
+        }
+    )
     audit_id: int
     ts: datetime
     actor_id: uuid.UUID | None
@@ -110,6 +170,17 @@ class AuditEntry(BaseModel):
 
 
 class HealthStatus(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "status": "ok",
+                    "version": "0.3.0",
+                    "checks": {"database": "ok", "schema": "migrated"},
+                }
+            ]
+        }
+    )
     status: str = Field(examples=["ok"])
     version: str
     checks: dict[str, str] = Field(default_factory=dict)

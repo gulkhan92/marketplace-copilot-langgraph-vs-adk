@@ -1,4 +1,4 @@
-# API reference (Phase 2)
+# API reference
 
 Base path: `/api/v1`. The interactive OpenAPI documentation is served at `/docs` and `/redoc`
 outside production. Errors use RFC 7807 problem details (`application/problem+json`) with the
@@ -31,13 +31,62 @@ never send two refresh requests with the same cookie at the same time.
 | `POST /auth/logout` | refresh cookie and CSRF header | Revoke the session |
 | `GET /auth/me` | any signed-in user | Profile and permissions |
 | `GET /me/data-scope` | `analytics:read` | Row counts visible to the caller (Row Level Security) |
+| `GET /analytics/kpis` | `analytics:read` | Headline metrics with change versus previous period and year, and sparklines |
+| `GET /analytics/revenue/timeseries` | `analytics:read` | Metric by day, week or month, moving average, year-over-year comparison |
+| `GET /analytics/revenue/by-category`, `/by-state`, `/by-payment`, `/installments` | `analytics:read` | Breakdowns with shares |
+| `GET /analytics/orders/funnel`, `/orders/heatmap` | `analytics:read` | Order stages and weekday by hour |
+| `GET /analytics/customers/cohorts`, `/customers/new-vs-repeat` | `analytics:read` | Retention cohorts and new versus repeat customers |
+| `GET /analytics/delivery/summary`, `/delivery/distribution`, `/delivery/by-state` | `analytics:read` | Delivery performance |
+| `GET /analytics/sellers/top`, `/sellers/pareto` | `analytics:read` | Seller ranking and revenue concentration |
+| `GET /analytics/forecast` | `analytics:read` | Monthly ETS forecast with 80 and 95 percent intervals |
+| `GET /reviews/search` | `reviews:search` | Hybrid full text and vector search with highlights |
+| `GET /reviews/topics`, `/reviews/sentiment-trend` | `analytics:read` | Topic sizes and sentiment over time |
+| `GET /reviews/{review_id}` | `reviews:search` | One review (404 outside the caller scope) |
+| `GET /meta/filters` | `analytics:read` | Valid filter values, default range, metric catalogue |
+| `GET /public/stats` | none | Dataset-wide counts for the marketing site (cached, rate limited) |
+| `GET /exports/metrics.csv`, `/exports/reviews.csv` | `data:export` | Audited CSV exports |
 | `GET /admin/users` | `users:manage` | List users |
 | `POST /admin/users` | `users:manage` | Create a user |
 | `PATCH /admin/users/{user_id}` | `users:manage` | Change role, seller scope, name or status |
 | `GET /admin/audit-log` | `audit:read` | Read the audit log (`limit`, `before_id`, `action`) |
 
-Analytics, review search, copilot and lab endpoints are added in later phases and follow the same
-conventions: a permission dependency plus the scoped database session.
+Copilot and lab endpoints are added in later phases and follow the same conventions: a permission
+dependency plus the scoped database session.
+
+## Common query parameters (analytics and reviews)
+
+| Parameter | Meaning |
+|---|---|
+| `date_from`, `date_to` | Inclusive range. Missing ends default to the data visible to the caller |
+| `state` | Customer state, two letters, repeatable (`state=SP&state=RJ`) |
+| `category` | English product category, repeatable |
+| `seller_id` | Seller, repeatable |
+| `compare` | `none`, `previous_period` or `previous_year` (time series) |
+
+`GET /meta/filters` lists the valid values and a `default_range` (the months with at least 10
+percent of the peak monthly order volume), which dashboards should use as the initial range.
+Filters a view cannot honor return a 422 problem, or `available: false` for a KPI.
+
+## Caching and conditional requests
+
+Analytics responses carry an `ETag`, `Cache-Control: private, no-cache` and `X-Cache: hit|miss`.
+Send `If-None-Match` to receive `304`. The server keeps responses for `ANALYTICS_CACHE_TTL_SECONDS`
+(default 60). Cache keys contain the caller scope: a seller never receives a response computed for
+another seller, while roles that see all rows share entries.
+
+## Review search
+
+`GET /reviews/search?q=...` fuses full text rank (Portuguese configuration) and vector similarity
+with reciprocal rank fusion (k = 60). `mode` is `hybrid`, `keyword` or `semantic`. When the
+embedding model or stored vectors are missing, hybrid falls back to keywords and reports
+`mode_used` and `degraded_reason`; `semantic` returns 503. Highlights use the characters ⟦ and ⟧
+around matches. Review text is untrusted, so clients must escape it before inserting the markers.
+
+## Exports
+
+CSV cells that start with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with an
+apostrophe. Every export writes a `data_export` audit entry with the dimensions, metrics, filter
+names and row count (never the data).
 
 ## Adding an endpoint
 

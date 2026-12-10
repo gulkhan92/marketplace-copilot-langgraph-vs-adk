@@ -34,6 +34,13 @@ class Principal:
     seller_id: str | None
 
     @property
+    def scope_key(self) -> str:
+        """Cache scope. Roles that see every row share one key, a seller gets its own."""
+        if self.role == Role.SELLER.value:
+            return f"seller:{self.seller_id}"
+        return "all"
+
+    @property
     def permissions(self) -> frozenset[Permission]:
         return permissions_for(self.role)
 

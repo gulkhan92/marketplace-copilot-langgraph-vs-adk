@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import structlog
+from agent_core.semantic import SemanticError
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -112,6 +113,12 @@ def install_error_handlers(app: FastAPI) -> None:
             "Request validation failed",
             "One or more fields are invalid.",
             errors=errors,
+        )
+
+    @app.exception_handler(SemanticError)
+    async def handle_semantic(request: Request, exc: SemanticError) -> JSONResponse:
+        return problem_response(
+            request, 422, "unsupported-query", "Unsupported metric query", str(exc)
         )
 
     @app.exception_handler(RateLimitExceeded)

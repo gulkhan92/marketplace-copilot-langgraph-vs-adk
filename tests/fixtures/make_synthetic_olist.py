@@ -40,31 +40,41 @@ def ts(value: datetime | None) -> str | None:
     return value.strftime("%Y-%m-%d %H:%M:%S") if value else None
 
 
-def generate(target: Path) -> None:
+def generate(
+    target: Path,
+    n_orders: int = N_ORDERS,
+    n_sellers: int = 6,
+    n_customers: int = 260,
+    n_products: int = 12,
+    states: list[str] | None = None,
+    extra_categories: int = 0,
+) -> None:
+    """The defaults reproduce the small test dataset exactly. Larger arguments produce a dataset
+    of realistic volume for performance measurements."""
     rng = random.Random(SEED)
+    states = states or STATES
+    categories = CATEGORIES + [(f"categoria_{i}", f"category_{i}") for i in range(extra_categories)]
     target.mkdir(parents=True, exist_ok=True)
 
-    sellers = [[f"s{i:03d}", f"{1000 + i}", "city", STATES[i % 3]] for i in range(6)]
+    sellers = [
+        [f"s{i:03d}", f"{1000 + i}", "city", states[i % len(states)]] for i in range(n_sellers)
+    ]
     products = []
-    for i in range(12):
-        cat = CATEGORIES[i % len(CATEGORIES)][0]
+    for i in range(n_products):
+        cat = categories[i % len(categories)][0]
         products.append([f"p{i:03d}", cat, 40, 300, 2, 500 + i, 20, 10, 15])
     customers = []
-    for i in range(260):
+    repeat_cut = n_customers * 200 // 260
+    for i in range(n_customers):
+        unique = i if i < repeat_cut else i - (n_customers - repeat_cut)
         customers.append(
-            [
-                f"c{i:04d}",
-                f"u{i // 1 if i < 200 else i - 60:04d}",
-                f"{2000 + i}",
-                "city",
-                STATES[i % 3],
-            ]
+            [f"c{i:05d}", f"u{unique:05d}", f"{2000 + i}", "city", states[i % len(states)]]
         )
 
     orders, items, payments, reviews = [], [], [], []
     start = datetime(2017, 1, 5)
     review_n = 0
-    for n in range(N_ORDERS):
+    for n in range(n_orders):
         oid = f"o{n:05d}"
         purchase = start + timedelta(
             days=rng.randint(0, 580), hours=rng.randint(0, 23), minutes=rng.randint(0, 59)
@@ -122,7 +132,7 @@ def generate(target: Path) -> None:
         [1000 + i, -23.5 - i / 100, -46.6 - i / 100, "city", STATES[i % 3]] for i in range(6)
     ]
     geolocation += geolocation[:2]  # exact duplicate rows exist in the source
-    translation = [[pt, en] for pt, en in CATEGORIES if pt and en]
+    translation = [[pt, en] for pt, en in categories if pt and en]
 
     write(
         target / "olist_customers_dataset.csv",

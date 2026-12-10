@@ -162,6 +162,9 @@ def load(source: Path) -> list[Check]:
         for statement in TRANSFORMS:
             conn.execute(statement)
         conn.commit()
+        # The unscoped copy of the analytics views is materialized and must follow the data.
+        conn.execute("SELECT sec.refresh_analytics()")
+        conn.commit()
         for schema in ("raw", "core", "rag"):
             tables = conn.execute(
                 "SELECT tablename FROM pg_tables WHERE schemaname = %s", (schema,)

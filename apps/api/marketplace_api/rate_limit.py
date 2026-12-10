@@ -29,3 +29,15 @@ def configure_login_limit(value: str) -> None:
 def login_limit() -> str:
     """Resolved on every request so the configured value applies."""
     return _login_limit
+
+
+_public_limit = "60/minute"
+
+
+def configure_public_limit(value: str) -> None:
+    global _public_limit  # noqa: PLW0603
+    _public_limit = value
+
+
+def public_limit() -> str:
+    return _public_limit

@@ -236,6 +236,8 @@ def main() -> int:
                 [(i, int(c)) for i, c in zip(ids, assignment, strict=True)],
             )
         conn.commit()
+        conn.execute("SELECT sec.refresh_analytics()")
+        conn.commit()
     for cluster in range(settings.topic_clusters):
         print(f"topic {cluster:2d} ({len(texts[cluster]):6,}): {', '.join(keywords[cluster][:6])}")
     print(

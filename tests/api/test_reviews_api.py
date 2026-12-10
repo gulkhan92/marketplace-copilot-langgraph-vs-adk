@@ -10,10 +10,10 @@ import struct
 import psycopg
 import pytest
 from agent_core.embeddings import EmbeddingProvider  # noqa: F401
+from expected import Expected
 from marketplace_api.analytics.reviews import EmbeddingService
 
 from .conftest import bearer, get_json, token_for
-from .expected import Expected
 
 pytestmark = pytest.mark.db
 R = "/api/v1/reviews"

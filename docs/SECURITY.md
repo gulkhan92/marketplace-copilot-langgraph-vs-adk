@@ -85,6 +85,28 @@ Administrators cannot change their own role or deactivate themselves.
 * Logs are structured, carry a request id, and record only method, path (without query string),
   status and duration. Credentials, tokens and email addresses are not logged.
 
+## Agent layer
+
+* The copilot input guard (`agent_core.guards`) refuses prompt injection, requests for internal
+  instructions or secrets, role escalation, database commands, customer personal data and
+  administration data before any model sees the text. Viewers cannot use the copilot. These checks
+  are code, not prompts.
+* Tools run under least-privilege roles in read-only transactions with the caller scope applied:
+  `agent_ro` reads only the `analytics` views, `agent_reviews` reads only four review tables.
+  Neither bypasses Row Level Security. Statement timeout, row and size limits apply.
+* Free-form SQL passes a parser allowlist (`sqlglot`): one SELECT, schema-qualified analytics views
+  only, an allowlist of functions, no `*`, no customer identifier columns, a forced LIMIT. The
+  executed text is regenerated from the parse tree. This is the control that stops
+  `set_config` or `SET` from changing the scope settings (see the limitation below).
+* Review text is untrusted: it is delimited as data in prompts, the review worker has no SQL tool,
+  instructions quoted from review text in a question are removed, excerpts are scrubbed of e-mail
+  addresses, phone numbers, CPF and CNPJ numbers and links.
+* Answers are verified: every number must match a value a tool returned, and every citation must
+  be a retrieved review.
+* The roles `admin`, `analyst` and `seller` can use the copilot. For unrestricted roles the agent
+  tools run under the policies of `agent_ro` (the unscoped materialized views of ADR 005 serve the
+  dashboards, not the agents).
+
 ## Audit log
 
 `app.audit_log` is append-only (a trigger rejects updates and deletes, and `app_user` has no

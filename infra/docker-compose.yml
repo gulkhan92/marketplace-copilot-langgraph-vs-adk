@@ -12,6 +12,7 @@ services:
       APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
       APP_FULL_PASSWORD: ${APP_FULL_PASSWORD:?set in .env}
       AGENT_RO_PASSWORD: ${AGENT_RO_PASSWORD:?set in .env}
+      AGENT_REVIEWS_PASSWORD: ${AGENT_REVIEWS_PASSWORD:?set in .env}
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -35,6 +36,7 @@ services:
       APP_USER_PASSWORD: ${APP_USER_PASSWORD:?set in .env}
       APP_FULL_PASSWORD: ${APP_FULL_PASSWORD:?set in .env}
       AGENT_RO_PASSWORD: ${AGENT_RO_PASSWORD:?set in .env}
+      AGENT_REVIEWS_PASSWORD: ${AGENT_REVIEWS_PASSWORD:?set in .env}
     ports:
       - "127.0.0.1:5434:5432"
     tmpfs:

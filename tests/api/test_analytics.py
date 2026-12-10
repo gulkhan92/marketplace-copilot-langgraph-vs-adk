@@ -5,9 +5,9 @@ from __future__ import annotations
 import psycopg
 import pytest
 from agent_core.semantic import MetricQuerySpec, SemanticLayer
+from expected import Expected
 
 from .conftest import bearer, get_json, token_for
-from .expected import Expected
 
 pytestmark = pytest.mark.db
 A = "/api/v1/analytics"

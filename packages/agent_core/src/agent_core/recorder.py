@@ -94,6 +94,44 @@ class RunRecorder:
         }
 
 
+def summarize_events(
+    events: list[TraceEvent], total_ms: float, ttft_ms: list[float] | None = None
+) -> dict[str, Any]:
+    """The run summary computed from a normalized trace alone, so every framework reports the
+    same metrics from the same events."""
+    counters: Counter[str] = Counter()
+    step_ms: dict[str, float] = {}
+    for e in events:
+        step_ms[e.name] = step_ms.get(e.name, 0.0) + e.duration_ms
+        counters["tokens_in"] += e.tokens_in
+        counters["tokens_out"] += e.tokens_out
+        if e.type in ("llm", "tool", "fallback"):
+            counters[
+                {"llm": "llm_calls", "tool": "tool_calls", "fallback": "fallbacks"}[e.type]
+            ] += 1
+        if e.name.startswith("retry:"):
+            counters["retries"] += 1
+        if not e.ok:
+            counters["errors"] += 1
+    return {
+        "total_ms": round(total_ms, 1),
+        "step_ms": {k: round(v, 1) for k, v in step_ms.items()},
+        "ttft_ms": round(sum(ttft_ms) / len(ttft_ms), 1) if ttft_ms else None,
+        **{
+            k: counters[k]
+            for k in (
+                "tokens_in",
+                "tokens_out",
+                "llm_calls",
+                "tool_calls",
+                "retries",
+                "fallbacks",
+                "errors",
+            )
+        },
+    }
+
+
 def _short(value: Any, limit: int = 300) -> Any:
     if isinstance(value, str) and len(value) > limit:
         return value[:limit] + "..."

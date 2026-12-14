@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
+        lg-setup lg-ask llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -17,8 +17,14 @@ db-native:
 db-down:
 	docker compose --env-file .env -f infra/docker-compose.yml down
 
+# Schema migrations, then the LangGraph checkpoint tables (schema lg), which the checkpointer
+# creates itself with setup().
 db-migrate:
 	cd apps/api && uv run alembic upgrade head
+	$(MAKE) lg-setup
+
+lg-setup:
+	uv run python -m agents_langgraph.checkpoint setup
 
 data-download:
 	$(PY) data/scripts/download_dataset.py
@@ -55,6 +61,11 @@ llm-smoke:
 ROLE ?= analyst
 ask:
 	uv run python -m agent_core.pipeline "$(Q)" --role $(ROLE)
+
+# Usage: make lg-ask Q="What was GMV in 2017?" ROLE=analyst MODE=A
+MODE ?= A
+lg-ask:
+	uv run python -m agents_langgraph "$(Q)" --role $(ROLE) --mode $(MODE) --stream --persist
 
 # Runs the dev split against the candidates. Needs the golden set (make data-eval) and a server.
 bakeoff:

@@ -145,3 +145,12 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 
 Open a private security advisory on the repository or contact the maintainers. Do not include
 exploit details in a public issue.
+
+## Agent checkpoints (LangGraph)
+
+The graph state is checkpointed in schema `lg`, which holds the question and the data the owner's
+scope returned. The identity of a run comes only from the trusted entry point
+(`config["configurable"]`), every node verifies copies of it, and a conversation can be started,
+resumed or read only by the identity that created it. Approval of free-form SQL needs an admin
+approver, separate from the data scope, and a statement the SQL guard rejects is never offered for
+approval. Details: `docs/LANGGRAPH.md`.

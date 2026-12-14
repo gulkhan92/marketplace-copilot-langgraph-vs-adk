@@ -18,6 +18,7 @@ class AgentSettings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_db: str = "marketplace"
+    app_user_password: str = ""
     agent_ro_password: str = ""
     agent_reviews_password: str = ""
 
@@ -36,6 +37,7 @@ class AgentSettings(BaseSettings):
 
     def dsn(self, role: str) -> str:
         password = {
+            "app_user": self.app_user_password,
             "agent_ro": self.agent_ro_password,
             "agent_reviews": self.agent_reviews_password,
         }[role]

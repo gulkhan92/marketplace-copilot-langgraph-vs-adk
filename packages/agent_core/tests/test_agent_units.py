@@ -417,3 +417,52 @@ def test_summary_and_report_rendering() -> None:
         "throughput": {"tokens_per_second": 80.5, "ttft_ms": 120}, "probe": {"attempted": 10, "executed": 7}, "memory_mb": 2048}  # fmt: skip
     report = render_report([row], {"split": "dev", "items": 45, "seed": 7, "date": "2026-12-01"})
     assert "model-a" in report and "7/10" in report and "n/a" in report and "80.5" in report
+
+
+# Pieces added for the framework adapters ------------------------------------------------------
+
+
+def test_the_summary_computed_from_events_matches_the_recorder() -> None:
+    from agent_core.recorder import RunRecorder, summarize_events
+
+    rec = RunRecorder()
+    rec.add("guard", "input_guard")
+    rec.add("llm", "supervisor", duration_ms=12.0, tokens_in=100, tokens_out=20)
+    rec.add("tool", "run_metric_query", duration_ms=5.0)
+    rec.add("fallback", "router")
+    rec.retry("analytics_spec")
+    rec.add("error", "analytics_spec:invalid", ok=False)
+    mine, theirs = rec.summary(), summarize_events(rec.events, 1.0)
+    for key in (
+        "tokens_in",
+        "tokens_out",
+        "llm_calls",
+        "tool_calls",
+        "retries",
+        "fallbacks",
+        "errors",
+    ):
+        assert mine[key] == theirs[key], key
+    assert theirs["step_ms"]["supervisor"] == 12.0
+
+
+def test_check_sql_returns_the_sanitized_statement_and_rejects_bad_ones() -> None:
+    from agent_core.tools import ToolEnv, ToolError, check_sql
+
+    env = ToolEnv()
+    safe = check_sql("select sum(price) as gmv from analytics.order_items_enriched -- hi", env)
+    assert "LIMIT" in safe.upper() and "--" not in safe
+    for bad in (
+        "DELETE FROM core.fact_orders",
+        "SELECT * FROM analytics.orders_enriched",
+        "SELECT 1; SELECT 2",
+    ):
+        with pytest.raises(ToolError):
+            check_sql(bad, env)
+
+
+def test_the_dynamic_supervisor_prompt_renders() -> None:
+    text = load_prompt("supervisor_dynamic").render(
+        data_start="2016-09-04", data_end="2018-10-17", today="2026-12-14"
+    )
+    assert "delegate_analytics" in text and "2016-09-04" in text

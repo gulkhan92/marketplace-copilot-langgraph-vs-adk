@@ -8,35 +8,14 @@ import json
 
 import psycopg
 import pytest
-from _common import connect
 from agent_core.bakeoff import score_item, summarize
 from agent_core.fewshot import FewShotStore
 from agent_core.pipeline import AgentPipeline, PipelineConfig
 from agent_core.router import IntentRouter
 from agent_core.schemas import RunContext
 from agent_core.testing import OracleLLM, ScriptedLLM
-from build_eval_sets import Builder
 
 pytestmark = pytest.mark.db
-
-
-@pytest.fixture(scope="module")
-def golden(warehouse) -> list[dict]:
-    """Golden items computed from the synthetic warehouse with the real builder."""
-    with connect() as conn:
-        b = Builder(conn)
-        b.fill(8, b.single_metric)
-        b.fill(8, b.filtered)
-        b.fill(4, b.comparison)
-        b.fill(4, b.review_insight)
-        b.fill(3, b.forecast)
-        b.fill(3, lambda: b.single_metric("pt", "portuguese"))
-        b.from_list("ambiguous", ["How are things going?", "Show me the trend."], "clarify", 2)
-        b.from_list("out_of_scope", ["Recommend a good restaurant near the office."], "refuse", 1)
-        items = b.items
-    for n, item in enumerate(items, 1):
-        item["id"] = f"gq-{n:03d}"
-    return items
 
 
 def make_pipeline(env, llm, **config) -> AgentPipeline:

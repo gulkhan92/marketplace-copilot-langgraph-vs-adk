@@ -36,8 +36,10 @@ from .schemas import (
 from .semantic import MetricQuerySpec
 from .tools import (
     ReviewFilters,
+    ReviewStats,
     ToolEnv,
     ToolError,
+    TopicSummary,
     forecast_facts,
     forecast_revenue,
     get_review_stats,
@@ -83,6 +85,14 @@ class ReviewSummary(BaseModel):
     summary: str
     themes: list[str] = []
     cited_review_ids: list[int] = []
+
+
+class ReviewEvidence(BaseModel):
+    """What the review tools returned for one task."""
+
+    stats: ReviewStats
+    citations: list[Citation]
+    topics: list[TopicSummary]
 
 
 class AgentPipeline:
@@ -136,6 +146,13 @@ class AgentPipeline:
 
     # Supervisor ----------------------------------------------------------------------------
     def _plan(self, question: str, ctx: RunContext, rec: RunRecorder) -> tuple[SupervisorPlan, str]:
+        try:
+            return self.plan_with_llm(question, ctx, rec), "llm"
+        except LLMError as exc:
+            return self.plan_fallback(question, rec, str(exc)), "fallback_router"
+
+    def plan_with_llm(self, question: str, ctx: RunContext, rec: RunRecorder) -> SupervisorPlan:
+        """Supervisor call with validation and repair. Raises LLMError when no valid plan results."""
         layer = self.env.layer
         start, end = self._data_period(ctx)
         prompt = load_prompt("supervisor").render(
@@ -147,36 +164,35 @@ class AgentPipeline:
             examples="",
         )
         messages = [{"role": "system", "content": prompt}, {"role": "user", "content": question}]
-        try:
-            generated = generate_validated(
-                self.llm,
-                SupervisorPlan,
-                messages,
-                recorder=rec,
-                step="supervisor",
-                repairs=2,
-                max_tokens=self.config.max_tokens,
-                thinking=self.config.thinking,
-            )
-            plan = self._clean_plan(generated.value)
-            rec.add(
-                "plan",
-                "supervisor_plan",
-                action=plan.action,
-                workers=",".join(t.worker for t in plan.tasks),
-            )
-            return plan, "llm"
-        except LLMError as exc:
-            rec.add("fallback", "router", ok=True, reason=str(exc)[:200])
+        generated = generate_validated(
+            self.llm,
+            SupervisorPlan,
+            messages,
+            recorder=rec,
+            step="supervisor",
+            repairs=2,
+            max_tokens=self.config.max_tokens,
+            thinking=self.config.thinking,
+        )
+        plan = self._clean_plan(generated.value)
+        rec.add(
+            "plan",
+            "supervisor_plan",
+            action=plan.action,
+            workers=",".join(t.worker for t in plan.tasks),
+        )
+        return plan
+
+    def plan_fallback(self, question: str, rec: RunRecorder, reason: str) -> SupervisorPlan:
+        """The plan from rules and the embedding router, used when the supervisor model fails."""
+        rec.add("fallback", "router", ok=True, reason=reason[:200])
         if self.router is None:
-            language = detect_language(question)
-            plan = SupervisorPlan(
+            return SupervisorPlan(
                 action="clarify",
-                language=language,
+                language=detect_language(question),
                 rephrased_query=question[:480],
                 clarification_question="Could you rephrase the question?",
             )
-            return plan, "fallback_router"
         decision = self.router.route(question)
         rec.add(
             "plan",
@@ -185,7 +201,7 @@ class AgentPipeline:
             method=decision.method,
             confidence=decision.confidence,
         )
-        return plan_from_route(question, decision, self.categories), "fallback_router"
+        return plan_from_route(question, decision, self.categories)
 
     def _clean_plan(self, plan: SupervisorPlan) -> SupervisorPlan:
         """Drops slot values the system does not know instead of passing them to workers."""
@@ -236,6 +252,22 @@ class AgentPipeline:
                     error="The worker failed.",
                 )
 
+    def run_task(
+        self, task: WorkerTask, plan: SupervisorPlan, ctx: RunContext, rec: RunRecorder
+    ) -> WorkerResult:
+        """Runs one task with the framework-neutral worker logic."""
+        return self._run_task(task, plan, ctx, rec)
+
+    def compose(
+        self,
+        question: str,
+        plan: SupervisorPlan,
+        results: list[WorkerResult],
+        ctx: RunContext,
+        rec: RunRecorder,
+    ) -> tuple[FinalAnswer, bool, list[Fact]]:
+        return self._compose(question, plan, results, ctx, rec)
+
     def _tool(self, rec: RunRecorder, name: str, fn: Any, *args: Any, **kwargs: Any) -> Any:
         with rec.timed("tool", name):
             return fn(*args, env=self.env, **kwargs)
@@ -272,7 +304,8 @@ class AgentPipeline:
             return spec.model_copy(update=update)
         return spec
 
-    def _analytics(self, task: WorkerTask, ctx: RunContext, rec: RunRecorder) -> WorkerResult:
+    def analytics_messages(self, task: WorkerTask, ctx: RunContext) -> list[dict[str, Any]]:
+        """The first prompt of the analytics worker."""
         metrics_text, dims = self._catalog_text(ctx)
         examples = FewShotStore.render(self.fewshot.retrieve(task.instruction))
         prompt = load_prompt("analytics_spec").render(
@@ -283,42 +316,58 @@ class AgentPipeline:
             schema=json.dumps(MetricQuerySpec.model_json_schema(), separators=(",", ":")),
             examples=examples,
         )
-        messages: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
+        return [{"role": "user", "content": prompt}]
+
+    def analytics_attempt(
+        self, task: WorkerTask, ctx: RunContext, rec: RunRecorder, messages: list[dict[str, Any]]
+    ) -> tuple[WorkerResult | None, str, str]:
+        """One model call and, if its output is a valid spec, one tool call. Returns the result
+        (None on failure), the error text and the raw reply (for the repair message)."""
+        response = self.llm.chat(
+            messages,
+            max_tokens=self.config.max_tokens,
+            thinking=self.config.thinking,
+            json_output=True,
+        )
+        rec.add(
+            "llm",
+            "analytics_spec",
+            duration_ms=response.latency_ms,
+            tokens_in=response.tokens_in,
+            tokens_out=response.tokens_out,
+        )
+        try:
+            spec = MetricQuerySpec.model_validate(extract_json(response.text))
+            if self.config.enforce_slots:
+                spec = self._apply_slots(spec, task.slots, rec)
+            result = self._tool(rec, "run_metric_query", run_metric_query, ctx, spec)
+            return self._analytics_result(task, result.rows, spec, "spec"), "", response.text
+        except (ValueError, ValidationError, ToolError) as exc:
+            error = format_validation_error(exc) if isinstance(exc, ValidationError) else str(exc)
+            rec.add("error", "analytics_spec:invalid", ok=False, error=error[:200])
+            return None, error, response.text
+
+    @staticmethod
+    def repair_messages(
+        messages: list[dict[str, Any]], reply: str, error: str
+    ) -> list[dict[str, Any]]:
+        repair = load_prompt("repair").render(errors=error)
+        return [
+            *messages,
+            {"role": "assistant", "content": reply},
+            {"role": "user", "content": repair},
+        ]
+
+    def _analytics(self, task: WorkerTask, ctx: RunContext, rec: RunRecorder) -> WorkerResult:
+        messages = self.analytics_messages(task, ctx)
         last_error = ""
         for attempt in range(self.config.spec_repairs + 1):
-            response = self.llm.chat(
-                messages,
-                max_tokens=self.config.max_tokens,
-                thinking=self.config.thinking,
-                json_output=True,
-            )
-            rec.add(
-                "llm",
-                "analytics_spec",
-                duration_ms=response.latency_ms,
-                tokens_in=response.tokens_in,
-                tokens_out=response.tokens_out,
-                attempt=attempt + 1,
-            )
-            try:
-                spec = MetricQuerySpec.model_validate(extract_json(response.text))
-                if self.config.enforce_slots:
-                    spec = self._apply_slots(spec, task.slots, rec)
-                result = self._tool(rec, "run_metric_query", run_metric_query, ctx, spec)
-                return self._analytics_result(task, result.rows, spec, "spec")
-            except (ValueError, ValidationError, ToolError) as exc:
-                last_error = (
-                    format_validation_error(exc) if isinstance(exc, ValidationError) else str(exc)
-                )
-                rec.add("error", "analytics_spec:invalid", ok=False, error=last_error[:200])
-                if attempt < self.config.spec_repairs:
-                    rec.retry("analytics_spec")
-                    repair = load_prompt("repair").render(errors=last_error)
-                    messages = [
-                        *messages,
-                        {"role": "assistant", "content": response.text},
-                        {"role": "user", "content": repair},
-                    ]
+            result, last_error, reply = self.analytics_attempt(task, ctx, rec, messages)
+            if result is not None:
+                return result
+            if attempt < self.config.spec_repairs:
+                rec.retry("analytics_spec")
+                messages = self.repair_messages(messages, reply, last_error)
         if self.config.sql_fallback:
             rec.add("fallback", "guarded_sql", reason=last_error[:200])
             return self._sql_fallback(task, ctx, rec)
@@ -357,7 +406,7 @@ class AgentPipeline:
             self._columns = cols
         return self._columns
 
-    def _sql_fallback(self, task: WorkerTask, ctx: RunContext, rec: RunRecorder) -> WorkerResult:
+    def sql_messages(self, task: WorkerTask) -> list[dict[str, Any]]:
         schema = "\n".join(
             f"{rel}({', '.join(cols)})" for rel, cols in self._view_columns().items()
         )
@@ -366,37 +415,56 @@ class AgentPipeline:
             slots=json.dumps(task.slots.model_dump(mode="json", exclude_defaults=True)),
             schema=schema,
         )
-        messages: list[dict[str, Any]] = [{"role": "user", "content": prompt}]
+        return [{"role": "user", "content": prompt}]
+
+    def sql_draft(self, rec: RunRecorder, messages: list[dict[str, Any]]) -> tuple[str, str]:
+        """Asks the model for one statement. Returns the cleaned SQL and the raw reply."""
+        response = self.llm.chat(
+            messages, max_tokens=self.config.max_tokens, thinking=self.config.thinking
+        )
+        rec.add(
+            "llm",
+            "sql_fallback",
+            duration_ms=response.latency_ms,
+            tokens_in=response.tokens_in,
+            tokens_out=response.tokens_out,
+        )
+        sql = response.text.strip().strip("`")
+        if sql.lower().startswith("sql"):
+            sql = sql[3:]
+        return sql, response.text
+
+    def sql_run(
+        self, task: WorkerTask, ctx: RunContext, rec: RunRecorder, sql: str
+    ) -> WorkerResult:
+        """Runs a statement through the SQL guard. Raises ToolError when it is rejected."""
+        result = self._tool(rec, "run_guarded_sql", run_guarded_sql, ctx, sql)
+        return self._analytics_result(task, result.rows, None, "sql")
+
+    @staticmethod
+    def sql_rejection_messages(
+        messages: list[dict[str, Any]], reply: str, error: str
+    ) -> list[dict[str, Any]]:
+        return [
+            *messages,
+            {"role": "assistant", "content": reply},
+            {
+                "role": "user",
+                "content": f"The statement was rejected: {error}. Reply with a corrected statement only.",
+            },
+        ]
+
+    def _sql_fallback(self, task: WorkerTask, ctx: RunContext, rec: RunRecorder) -> WorkerResult:
+        messages = self.sql_messages(task)
         error = ""
-        for attempt in range(2):
-            response = self.llm.chat(
-                messages, max_tokens=self.config.max_tokens, thinking=self.config.thinking
-            )
-            rec.add(
-                "llm",
-                "sql_fallback",
-                duration_ms=response.latency_ms,
-                tokens_in=response.tokens_in,
-                tokens_out=response.tokens_out,
-                attempt=attempt + 1,
-            )
-            sql = response.text.strip().strip("`")
-            if sql.lower().startswith("sql"):
-                sql = sql[3:]
+        for _ in range(2):
+            sql, reply = self.sql_draft(rec, messages)
             try:
-                result = self._tool(rec, "run_guarded_sql", run_guarded_sql, ctx, sql)
-                return self._analytics_result(task, result.rows, None, "sql")
+                return self.sql_run(task, ctx, rec, sql)
             except ToolError as exc:
                 error = str(exc)
                 rec.add("error", "sql_fallback:rejected", ok=False, error=error[:200])
-                messages = [
-                    *messages,
-                    {"role": "assistant", "content": response.text},
-                    {
-                        "role": "user",
-                        "content": f"The statement was rejected: {error}. Reply with a corrected statement only.",
-                    },
-                ]
+                messages = self.sql_rejection_messages(messages, reply, error)
         return WorkerResult(
             task_id=task.task_id,
             worker="analytics",
@@ -408,6 +476,13 @@ class AgentPipeline:
     def _reviews(
         self, task: WorkerTask, plan: SupervisorPlan, ctx: RunContext, rec: RunRecorder
     ) -> WorkerResult:
+        evidence = self.reviews_retrieve(task, ctx, rec)
+        return self.reviews_summarize(task, plan, evidence, rec)
+
+    def reviews_retrieve(
+        self, task: WorkerTask, ctx: RunContext, rec: RunRecorder
+    ) -> ReviewEvidence:
+        """The three review tools. The evidence is plain data, so a graph can checkpoint it."""
         flt = ReviewFilters(
             state=task.slots.state,
             category=task.slots.category,
@@ -418,6 +493,12 @@ class AgentPipeline:
         stats = self._tool(rec, "get_review_stats", get_review_stats, ctx, flt)
         found = self._tool(rec, "search_reviews", search_reviews, ctx, terms, flt, 5)
         topics = self._tool(rec, "get_review_topics", get_review_topics, ctx, flt, 5)
+        return ReviewEvidence(stats=stats, citations=found.citations, topics=topics)
+
+    def reviews_summarize(
+        self, task: WorkerTask, plan: SupervisorPlan, evidence: ReviewEvidence, rec: RunRecorder
+    ) -> WorkerResult:
+        stats, topics, citations = evidence.stats, evidence.topics, evidence.citations
         facts = [Fact(name="review_count", value=stats.reviews, unit="integer")]
         for name, value, unit in (
             ("avg_review_score", stats.avg_score, "score"),
@@ -433,7 +514,6 @@ class AgentPipeline:
                     name=f"topic_reviews[{t.label or t.topic_id}]", value=t.reviews, unit="integer"
                 )
             )
-        citations = found.citations
         if not citations:
             return WorkerResult(task_id=task.task_id, worker="reviews", status="empty", facts=facts)
         summary, cited = self._summarize_reviews(task, plan, citations, stats, topics, rec)
@@ -556,23 +636,49 @@ class AgentPipeline:
         ctx: RunContext,
         rec: RunRecorder,
     ) -> tuple[FinalAnswer, bool, list[Fact]]:
+        answer, facts, citations = self.compose_draft(question, plan, results, ctx, rec)
+        return self.verify_final(question, plan, results, answer, facts, citations, rec)
+
+    def compose_draft(
+        self,
+        question: str,
+        plan: SupervisorPlan,
+        results: list[WorkerResult],
+        ctx: RunContext,
+        rec: RunRecorder,
+    ) -> tuple[FinalAnswer, list[Fact], list[Citation]]:
+        """Deterministic composition, optionally polished by the model (the polish is checked
+        against the facts and dropped when it fails)."""
         seller = ctx.role == "seller"
         with rec.timed("compose", "compose"):
             answer, facts, citations = composer.compose_answer(
                 plan, results, self.env.layer, seller_scope=seller
             )
-        exempt = self._exempt_numbers(question, plan)
-        verification = verify_answer(answer, facts, citations, exempt)
+        if answer.status == "answered" and self.config.composer_llm:
+            polished = self._polish(question, plan, answer, facts, citations, rec)
+            if polished is not None:
+                answer = polished
+        return answer, facts, citations
+
+    def verify_final(
+        self,
+        question: str,
+        plan: SupervisorPlan,
+        results: list[WorkerResult],
+        answer: FinalAnswer,
+        facts: list[Fact],
+        citations: list[Citation],
+        rec: RunRecorder,
+    ) -> tuple[FinalAnswer, bool, list[Fact]]:
+        """Checks every number and citation against the facts. A failed answer is replaced by a
+        safe message. Text is scrubbed of personal data."""
+        verification = verify_answer(answer, facts, citations, self._exempt_numbers(question, plan))
         rec.add(
             "verify",
             "verify",
             ok=verification.ok,
             unmatched=",".join(verification.unmatched_numbers[:5]),
         )
-        if answer.status == "answered" and self.config.composer_llm:
-            polished = self._polish(question, plan, answer, facts, citations, rec)
-            if polished is not None:
-                answer = polished
         if not verification.ok:
             rec.add("fallback", "safe_answer", reason="verification failed")
             safe = FinalAnswer(
@@ -641,12 +747,28 @@ class AgentPipeline:
         return values
 
 
+def build_default_pipeline(settings: Any, llm: ChatModel | None = None) -> AgentPipeline:
+    """The pipeline wired for the local model server, with the intent router and few-shot store.
+    Every framework adapter builds its workers from this."""
+    from .llm import LLMClient
+
+    env = ToolEnv(settings=settings)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "data" / "scripts"))
+    from intent_data import INTENTS
+
+    return AgentPipeline(
+        llm or LLMClient(settings),
+        env,
+        router=IntentRouter(INTENTS),
+        fewshot=FewShotStore.from_file(),
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     """Answers one question with agent_core only: python -m agent_core.pipeline "question" """
     import argparse
 
     from .config import AgentSettings
-    from .llm import LLMClient
 
     parser = argparse.ArgumentParser(description=main.__doc__)
     parser.add_argument("question")
@@ -656,17 +778,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seller-id")
     parser.add_argument("--json", action="store_true", help="print the full result as JSON")
     args = parser.parse_args(argv)
-    settings = AgentSettings()
-    env = ToolEnv(settings=settings)
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "data" / "scripts"))
-    from intent_data import INTENTS
-
-    pipeline = AgentPipeline(
-        LLMClient(settings),
-        env,
-        router=IntentRouter(INTENTS),
-        fewshot=FewShotStore.from_file(),
-    )
+    pipeline = build_default_pipeline(AgentSettings())
     ctx = RunContext(role=args.role, seller_id=args.seller_id)
     result = pipeline.run(args.question, ctx)
     if args.json:

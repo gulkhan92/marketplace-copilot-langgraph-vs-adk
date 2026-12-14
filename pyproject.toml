@@ -9,7 +9,7 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["apps/api", "packages/agent_core", "data"]
+members = ["apps/api", "packages/agent_core", "packages/agents_langgraph", "data"]
 
 [dependency-groups]
 dev = [
@@ -42,7 +42,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 "apps/api/perf/*" = ["S105", "S106"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages/agent_core/tests"]
+testpaths = ["tests", "packages/agent_core/tests", "packages/agents_langgraph/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["ignore::DeprecationWarning:slowapi.*"]

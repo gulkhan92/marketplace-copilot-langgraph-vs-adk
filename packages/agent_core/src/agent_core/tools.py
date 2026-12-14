@@ -185,6 +185,17 @@ def run_metric_query(
     return package_rows(raw, env, sql, started)
 
 
+def check_sql(sql: str, env: ToolEnv | None = None) -> str:
+    """Validates a free-form statement without running it and returns the sanitized SQL. Used
+    to show an approver exactly what would run."""
+    env = env or default_env()
+    allowed = {s.relation for s in env.layer.sources.values()}
+    try:
+        return guard_sql(sql, allowed, max_limit=min(1000, env.settings.max_result_rows * 5))
+    except SQLGuardError as exc:
+        raise ToolError(f"SQL rejected: {exc}") from exc
+
+
 def run_guarded_sql(ctx: RunContext, sql: str, env: ToolEnv | None = None) -> QueryResult:
     """Fallback path. Runs one SELECT over the analytics views after the SQL guard: single
     statement, relation and function allowlists, no identifier columns, forced LIMIT."""

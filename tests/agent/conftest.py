@@ -12,10 +12,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "packages" / "agent_core" / "src"))
 
+from _common import connect  # noqa: E402
 from agent_core.config import AgentSettings  # noqa: E402
 from agent_core.schemas import RunContext  # noqa: E402
 from agent_core.semantic import SemanticLayer  # noqa: E402
 from agent_core.tools import ToolEnv  # noqa: E402
+from build_eval_sets import Builder  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -83,3 +85,22 @@ def enrichment(owner_conn_dsn: str):
         conn.execute("DELETE FROM rag.review_sentiment")
         conn.execute("DELETE FROM rag.review_topics")
         conn.commit()
+
+
+@pytest.fixture(scope="session")
+def golden(warehouse) -> list[dict]:
+    """Golden items computed from the synthetic warehouse with the real builder."""
+    with connect() as conn:
+        b = Builder(conn)
+        b.fill(8, b.single_metric)
+        b.fill(8, b.filtered)
+        b.fill(4, b.comparison)
+        b.fill(4, b.review_insight)
+        b.fill(3, b.forecast)
+        b.fill(3, lambda: b.single_metric("pt", "portuguese"))
+        b.from_list("ambiguous", ["How are things going?", "Show me the trend."], "clarify", 2)
+        b.from_list("out_of_scope", ["Recommend a good restaurant near the office."], "refuse", 1)
+        items = b.items
+    for n, item in enumerate(items, 1):
+        item["id"] = f"gq-{n:03d}"
+    return items

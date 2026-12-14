@@ -86,3 +86,12 @@ against the test warehouse. The pipeline tests use stand-in models: an oracle th
 the golden expectations (verifying plumbing end to end) and scripted models that return invalid
 JSON, wrong specs, dangerous SQL or invented numbers (verifying the guards and fallbacks). They do
 not measure the quality of a real model, which is the job of the bake-off (`docs/BAKEOFF.md`).
+
+## Step functions for framework adapters
+
+`AgentPipeline.run` is a sequence of public steps that the framework adapters call from their own
+orchestration: `plan_with_llm`, `plan_fallback`, `run_task`, `analytics_messages`,
+`analytics_attempt`, `repair_messages`, `sql_messages`, `sql_draft`, `sql_run`, `reviews_retrieve`,
+`reviews_summarize`, `compose_draft` and `verify_final`. `tools.check_sql` validates a free-form
+statement without running it (used to show an approver the exact SQL), and
+`recorder.summarize_events` computes the run metrics from a trace alone. See `docs/LANGGRAPH.md`.

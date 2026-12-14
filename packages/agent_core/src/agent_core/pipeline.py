@@ -496,8 +496,17 @@ class AgentPipeline:
         return ReviewEvidence(stats=stats, citations=found.citations, topics=topics)
 
     def reviews_summarize(
-        self, task: WorkerTask, plan: SupervisorPlan, evidence: ReviewEvidence, rec: RunRecorder
+        self,
+        task: WorkerTask,
+        plan: SupervisorPlan,
+        evidence: ReviewEvidence,
+        rec: RunRecorder,
+        *,
+        summary: ReviewSummary | None = None,
+        use_llm: bool = True,
     ) -> WorkerResult:
+        """Facts, citations and a grounded summary. A framework that already asked its own model
+        passes `summary`; with `use_llm=False` the deterministic summary is used."""
         stats, topics, citations = evidence.stats, evidence.topics, evidence.citations
         facts = [Fact(name="review_count", value=stats.reviews, unit="integer")]
         for name, value, unit in (
@@ -516,17 +525,43 @@ class AgentPipeline:
             )
         if not citations:
             return WorkerResult(task_id=task.task_id, worker="reviews", status="empty", facts=facts)
-        summary, cited = self._summarize_reviews(task, plan, citations, stats, topics, rec)
+        text, cited = self._summarize_reviews(
+            task, plan, citations, stats, topics, rec, given=summary, use_llm=use_llm
+        )
         chosen = [c for c in citations if c.review_id in cited] or citations[:3]
         return WorkerResult(
             task_id=task.task_id,
             worker="reviews",
             status="ok",
-            summary=summary,
+            summary=text,
             facts=facts,
             citations=chosen,
             rows=[t.model_dump() for t in topics],
             path="tools",
+        )
+
+    def review_stats_text(self, stats: Any) -> str:
+        return (
+            f"{stats.reviews} written reviews"
+            + (f", average score {stats.avg_score:.2f}" if stats.avg_score is not None else "")
+            + (
+                f", {stats.low_score_share * 100:.1f}% with 1 or 2 stars"
+                if stats.low_score_share is not None
+                else ""
+            )
+        )
+
+    def review_summary_prompt(
+        self, task: WorkerTask, plan: SupervisorPlan, citations: list[Citation], stats: Any
+    ) -> str:
+        block = "\n".join(
+            f"(score {c.score}) {untrusted(c.excerpt, c.review_id)}" for c in citations
+        )
+        return load_prompt("review_summary").render(
+            language_name=LANGUAGE_NAMES[plan.language],
+            instruction=task.instruction,
+            reviews=block,
+            stats=self.review_stats_text(stats),
         )
 
     def _summarize_reviews(
@@ -537,28 +572,16 @@ class AgentPipeline:
         stats: Any,
         topics: list[Any],
         rec: RunRecorder,
+        *,
+        given: ReviewSummary | None = None,
+        use_llm: bool = True,
     ) -> tuple[str, list[int]]:
         language = plan.language
         known = {c.review_id for c in citations}
-        stats_text = (
-            f"{stats.reviews} written reviews"
-            + (f", average score {stats.avg_score:.2f}" if stats.avg_score is not None else "")
-            + (
-                f", {stats.low_score_share * 100:.1f}% with 1 or 2 stars"
-                if stats.low_score_share is not None
-                else ""
-            )
-        )
-        if self.config.review_llm:
-            block = "\n".join(
-                f"(score {c.score}) {untrusted(c.excerpt, c.review_id)}" for c in citations
-            )
-            prompt = load_prompt("review_summary").render(
-                language_name=LANGUAGE_NAMES[language],
-                instruction=task.instruction,
-                reviews=block,
-                stats=stats_text,
-            )
+        if given is not None:
+            return scrub(given.summary), [i for i in given.cited_review_ids if i in known]
+        if use_llm and self.config.review_llm:
+            prompt = self.review_summary_prompt(task, plan, citations, stats)
             try:
                 generated = generate_validated(
                     self.llm,
@@ -575,29 +598,53 @@ class AgentPipeline:
                 return summary, cited
             except LLMError:
                 rec.add("fallback", "review_summary_deterministic")
+        return self.deterministic_review_summary(language, citations, topics), [
+            c.review_id for c in citations[:3]
+        ]
+
+    @staticmethod
+    def deterministic_review_summary(
+        language: str, citations: list[Citation], topics: list[Any]
+    ) -> str:
         top = "; ".join((t.label or ", ".join(t.keywords[:2])) for t in topics[:3])
-        base = (
-            f"Retrieved {len(citations)} matching reviews. Most common topics: {top}."
-            if topics and language == "en"
-            else f"Foram recuperadas {len(citations)} avaliacoes. Topicos mais comuns: {top}."
-            if topics
-            else f"Retrieved {len(citations)} matching reviews."
+        if topics:
+            return (
+                f"Retrieved {len(citations)} matching reviews. Most common topics: {top}."
+                if language == "en"
+                else f"Foram recuperadas {len(citations)} avaliacoes. Topicos mais comuns: {top}."
+            )
+        return (
+            f"Retrieved {len(citations)} matching reviews."
             if language == "en"
             else f"Foram recuperadas {len(citations)} avaliacoes."
         )
-        return base, [c.review_id for c in citations[:3]]
 
     # forecast
     def _forecast(
         self, task: WorkerTask, plan: SupervisorPlan, ctx: RunContext, rec: RunRecorder
     ) -> WorkerResult:
-        metric = (
-            task.slots.metric if task.slots.metric in ("gmv", "net_revenue", "orders") else "gmv"
-        )
-        horizon = task.slots.horizon_months or 3
-        filters = {
+        return self.forecast_with(task, plan, ctx, rec)
+
+    def forecast_with(
+        self,
+        task: WorkerTask,
+        plan: SupervisorPlan,
+        ctx: RunContext,
+        rec: RunRecorder,
+        *,
+        metric: str | None = None,
+        horizon: int | None = None,
+        filters: dict[str, list[str]] | None = None,
+    ) -> WorkerResult:
+        """The forecast worker. Values the plan fixed (slots) win over the arguments a model
+        chose, as for metric queries."""
+        metric = task.slots.metric or metric
+        metric = metric if metric in ("gmv", "net_revenue", "orders") else "gmv"
+        horizon = task.slots.horizon_months or horizon or 3
+        slot_filters = {
             k: v for k, v in (("state", task.slots.state), ("category", task.slots.category)) if v
         }
+        filters = {**(filters or {}), **slot_filters}
         out = self._tool(
             rec, "forecast_revenue", forecast_revenue, ctx, metric, horizon, filters or None
         )

@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        lg-setup lg-ask llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
+        lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -21,7 +21,7 @@ db-down:
 # creates itself with setup().
 db-migrate:
 	cd apps/api && uv run alembic upgrade head
-	$(MAKE) lg-setup
+	$(MAKE) lg-setup adk-setup
 
 lg-setup:
 	uv run python -m agents_langgraph.checkpoint setup
@@ -61,6 +61,18 @@ llm-smoke:
 ROLE ?= analyst
 ask:
 	uv run python -m agent_core.pipeline "$(Q)" --role $(ROLE)
+
+# ADK session tables (schema adk). The service also creates them on first use.
+adk-setup:
+	uv run python -m agents_adk.session setup
+
+# Usage: make adk-ask Q="What was GMV in 2017?" ROLE=analyst MODE=A
+adk-ask:
+	uv run python -m agents_adk "$(Q)" --role $(ROLE) --mode $(MODE) --stream --persist
+
+# The ADK evalset from the golden set, for `adk eval` and `adk web`.
+adk-evalset:
+	uv run python -m agents_adk.evalset
 
 # Usage: make lg-ask Q="What was GMV in 2017?" ROLE=analyst MODE=A
 MODE ?= A

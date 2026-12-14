@@ -154,3 +154,12 @@ scope returned. The identity of a run comes only from the trusted entry point
 resumed or read only by the identity that created it. Approval of free-form SQL needs an admin
 approver, separate from the data scope, and a statement the SQL guard rejects is never offered for
 approval. Details: `docs/LANGGRAPH.md`.
+
+## Agent sessions (Google ADK)
+
+ADK sessions, events and state are stored in schema `adk`. The identity of a run is set by the
+trusted entry point in per invocation state (`temp:identity`, never persisted), the session is keyed
+by the principal so another identity cannot reach it, the worker tools close over the identity, and
+a tool callback compares it with the session. Approval of free-form SQL needs an admin, shows the
+sanitized statement and never offers a statement the SQL guard rejected. The default identity used
+by `adk web` and `adk eval` lives only in `packages/agents_adk/adk_apps`. Details: `docs/ADK.md`.

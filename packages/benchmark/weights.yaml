@@ -1,0 +1,20 @@
+# Weights of the qualitative scorecard (packages/benchmark/scorecard.yaml). Edit them to match what
+# matters to your team; `make bench-report` recomputes the weighted totals. A weight is a
+# non-negative number, and the totals divide by the sum, so only the ratios matter.
+# The default is equal weight for every criterion, which states no preference.
+orchestration_flexibility: 1
+state_and_persistence: 1
+human_in_the_loop: 1
+streaming: 1
+error_handling_and_retries: 1
+observability_and_debugging: 1
+built_in_evaluation_tooling: 1
+testing_ergonomics: 1
+developer_experience: 1
+documentation_quality: 1
+api_stability: 1
+local_model_friendliness: 1
+security_and_identity: 1
+deployment_options: 1
+ecosystem_and_maturity: 1
+licensing_and_vendor_neutrality: 1

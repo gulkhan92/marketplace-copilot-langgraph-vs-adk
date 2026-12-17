@@ -9,7 +9,7 @@ dependencies = []
 package = false
 
 [tool.uv.workspace]
-members = ["apps/api", "packages/agent_core", "packages/agents_langgraph", "packages/agents_adk", "data"]
+members = ["apps/api", "packages/agent_core", "packages/agents_langgraph", "packages/agents_adk", "packages/benchmark", "data"]
 
 [dependency-groups]
 dev = [
@@ -36,13 +36,14 @@ ignore = ["S608", "E501", "S311", "S603"]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.ruff.lint.per-file-ignores]
+"packages/benchmark/tests/*" = ["S314"]
 "**/tests/**" = ["S101", "S105", "S106"]
 "tests/**" = ["S101", "S105", "S106"]
 "infra/scripts/*.py" = ["S607"]
 "apps/api/perf/*" = ["S105", "S106"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "packages/agent_core/tests", "packages/agents_langgraph/tests", "packages/agents_adk/tests"]
+testpaths = ["tests", "packages/agent_core/tests", "packages/agents_langgraph/tests", "packages/agents_adk/tests", "packages/benchmark/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["ignore::DeprecationWarning:slowapi.*"]

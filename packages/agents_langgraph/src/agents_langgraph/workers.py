@@ -68,7 +68,12 @@ def worker_error_handler(state: dict[str, Any], error: NodeError) -> Command:
         if type(error.error).__name__ == "NodeTimeoutError"
         else "The worker failed."
     )
-    return Command(update={"results": [_error_result(task, message)], "trace": events(rec)})
+    # The goto is needed: after a handler the node's own outgoing edge is not followed for a Send
+    # task, so a run whose only worker failed would end without an answer.
+    return Command(
+        update={"results": [_error_result(task, message)], "trace": events(rec)},
+        goto="aggregate",
+    )
 
 
 # ---------------------------------------------------------------------------------------------

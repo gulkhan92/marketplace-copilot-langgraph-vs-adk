@@ -7,9 +7,12 @@ comparison isolates the orchestration layer. Pinned: `google-adk` 2.16.x (extras
 installed version), `mcp` (LiteLLM imports it when a request carries tools).
 
 ```python
-copilot = AdkCopilot(pipeline, model=build_litellm(settings), session_service=make_session_service(settings))
-async for event in copilot.astream("question", ctx, thread_id=conversation_id, mode="A"): ...
-result = await copilot.arun("question", ctx)          # the same RunResult as agent_core and LangGraph
+copilot = AdkCopilot(
+    pipeline, model=build_litellm(settings), session_service=make_session_service(settings)
+)
+async for event in copilot.astream("question", ctx, thread_id=conversation_id, mode="A"):
+    ...
+result = await copilot.arun("question", ctx)  # the same RunResult as agent_core and LangGraph
 ```
 
 `make adk-ask Q="What was GMV in 2017?"` runs one question and prints the normalized trace.

@@ -239,6 +239,25 @@ async def test_a_crashed_worker_degrades_the_run_instead_of_failing_it(env, enri
     assert any(e.name == "worker_error:reviews" and not e.ok for e in result.trace)
 
 
+async def test_a_crashed_only_worker_ends_in_a_failure_answer_not_an_exception(
+    env, enrichment
+) -> None:
+    """Found by the benchmark fault suite: the error handler must route to `aggregate` itself,
+    because with one Send task nothing else triggers the rest of the graph."""
+    copilot = make_copilot(
+        env, scripted(plan_json=plan(("reviews", "What do customers say about delivery?")))
+    )
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("search backend exploded")
+
+    copilot.pipeline.reviews_retrieve = boom  # type: ignore[method-assign]
+    result = await copilot.arun("What do customers say about delivery?", ANALYST)
+    assert result.answer.status in ("failed", "answered")
+    assert [r.status for r in result.results] == ["error"]
+    assert any(e.name == "worker_error:reviews" and not e.ok for e in result.trace)
+
+
 async def test_a_slow_tool_is_timed_out_and_the_other_worker_still_answers(env) -> None:
     llm = scripted(
         plan_json=plan(

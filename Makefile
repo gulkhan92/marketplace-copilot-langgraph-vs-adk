@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        copilot-client lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
+        copilot-client bench bench-report lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -85,6 +85,18 @@ adk-evalset:
 MODE ?= A
 lg-ask:
 	uv run python -m agents_langgraph "$(Q)" --role $(ROLE) --mode $(MODE) --stream --persist
+
+# Full benchmark: every cell (framework x mode x temperature), the fault suite, cold start and
+# memory, stored in app.benchmark_*, exported to docs/benchmarks/, then the report.
+# Needs the golden set (make data-eval), the database and the model server (make llm-up).
+# Options: BENCH_ARGS="--modes A B --persistence postgres --limit 20".
+# STUB=1 uses a scripted stand-in model: it checks the plumbing and is labelled not a measurement.
+bench:
+	uv run python -m benchmark run $(if $(STUB),--stub) $(BENCH_ARGS)
+
+# Rebuilds docs/COMPARISON.md, the charts and docs/benchmarks/latest.json from the stored results.
+bench-report:
+	uv run python -m benchmark report
 
 # Runs the dev split against the candidates. Needs the golden set (make data-eval) and a server.
 bakeoff:

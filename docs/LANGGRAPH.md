@@ -6,9 +6,10 @@ the other framework isolates the orchestration layer. Pinned: `langgraph` 1.2.x,
 `langgraph-checkpoint-postgres` 3.x.
 
 ```python
-copilot = LangGraphCopilot(pipeline, checkpointer=saver)        # saver is optional
-async for event in copilot.astream("question", ctx, thread_id=conversation_id): ...
-result = await copilot.arun("question", ctx, mode="A")           # same RunResult as agent_core
+copilot = LangGraphCopilot(pipeline, checkpointer=saver)  # saver is optional
+async for event in copilot.astream("question", ctx, thread_id=conversation_id):
+    ...
+result = await copilot.arun("question", ctx, mode="A")  # same RunResult as agent_core
 ```
 
 `make lg-ask Q="What was GMV in 2017?"` runs one question and prints the normalized trace.
@@ -114,8 +115,9 @@ events. A test checks that the streamed and the final traces agree.
 
 ## Findings (input to the comparison report)
 
-1. **An error handler's `Command` does not run the node's conditional edges.** Static edges are
-   followed after a handler, conditional ones are not. `understand_error` therefore computes its own
+1. **An error handler's `Command` does not run the node's conditional edges.** Conditional edges are
+   not followed after a handler, and a static edge is not reliably followed for a `Send` task either
+   (finding 8, found in Phase 8). `understand_error` therefore computes its own
    `goto` with the same `route` function.
 2. **Events of a failed node attempt are lost.** A node returns its trace only on success, so the
    model calls of a timed out or retried attempt do not appear in the trace or in the token counts.
@@ -133,6 +135,12 @@ events. A test checks that the streamed and the final traces agree.
 7. **Checkpoint serialization is simple when the state is JSON.** Keeping Pydantic objects out of the
    state avoided serializer allow-lists entirely, at the cost of `model_dump` and `model_validate`
    calls at every node boundary.
+8. **A worker's error handler must name its next node.** With a single `Send` task, a handler that
+   returned only an update ended the run with no answer (the adapter then raised a validation error
+   building the result), because the node's own outgoing edge is not followed after a handler.
+   The benchmark fault suite found it (a crashed reviews worker on a reviews only question); with
+   two workers the other branch triggered `aggregate`, which hid it. The handler now returns
+   `goto="aggregate"`, and a regression test covers the single worker case.
 
 ## Tests
 

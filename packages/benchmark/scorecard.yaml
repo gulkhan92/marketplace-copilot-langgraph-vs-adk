@@ -1,0 +1,245 @@
+# Qualitative scorecard. Scores are 1 (poor) to 5 (excellent) for THIS project's needs, with a
+# written justification and evidence. They are the author's assessment from building both adapters
+# on the same shared core, not measurements. `evidence` entries that start with http are external
+# and were not re-verified when the report was generated; all others are repository paths that the
+# report generator checks exist.
+criteria:
+  orchestration_flexibility:
+    title: Orchestration flexibility
+    langgraph:
+      score: 5
+      justification: >
+        Conditional edges, Send for a variable parallel fan out, Command(goto) from inside a node,
+        subgraphs with private state and bounded loops covered every shape the plan needed, in Mode A
+        and Mode B, without workarounds.
+      evidence: [docs/LANGGRAPH.md, docs/adr/007-langgraph-orchestration.md]
+    adk:
+      score: 4
+      justification: >
+        The graph Workflow with routes and dynamic child nodes (ctx.run_node) covers the same shapes.
+        A static JoinNode waits for every predecessor and silently ends the run when a branch was not
+        triggered, so the variable fan out had to be written as dynamic nodes.
+      evidence: [docs/ADK.md, docs/adr/008-adk-orchestration.md]
+  state_and_persistence:
+    title: State and persistence
+    langgraph:
+      score: 4
+      justification: >
+        AsyncPostgresSaver gives durable checkpoints and resume after a restart with a thread id.
+        JSON only state made serialization trivial. Reusing a thread across turns accumulates reducer
+        channels, which the guardrail node has to reset.
+      evidence: [docs/LANGGRAPH.md]
+    adk:
+      score: 4
+      justification: >
+        DatabaseSessionService stores sessions, events and state, and the event sourced state survives
+        a pause and a resume in another process. The asyncpg path needs a documented pool_pre_ping
+        workaround for disconnecting clients, and a second identity with the same session id silently
+        gets its own session.
+      evidence: [docs/ADK.md]
+  human_in_the_loop:
+    title: Human in the loop
+    langgraph:
+      score: 4
+      justification: >
+        interrupt() and Command(resume) pause a run in a checkpoint and resume it, used for
+        clarification and for admin approval of free form SQL. The node re-executes from its first
+        line on resume, so code before the interrupt must be idempotent.
+      evidence: [docs/LANGGRAPH.md]
+    adk:
+      score: 3
+      justification: >
+        RequestInput and tool confirmation work, but require_confirmation shows the approver the
+        model's arguments, so the sanitized SQL needed a hand written gate in before_tool_callback.
+        A resume logs a misleading "dropping function responses" warning.
+      evidence: [docs/ADK.md]
+  streaming:
+    title: Streaming
+    langgraph:
+      score: 5
+      justification: >
+        The updates, custom and values stream modes gave node updates, custom progress events written
+        with get_stream_writer, and the final state from a single stream.
+      evidence: [docs/LANGGRAPH.md, packages/agents_langgraph/src/agents_langgraph/runner.py]
+    adk:
+      score: 4
+      justification: >
+        Runner.run_async streams events with node information, from which the adapter derives the same
+        normalized events. There is no custom event writer, so nodes attach the trace to
+        custom_metadata.
+      evidence: [docs/ADK.md, packages/agents_adk/src/agents_adk/runner.py]
+  error_handling_and_retries:
+    title: Error handling and retries
+    langgraph:
+      score: 4
+      justification: >
+        Timeouts, retry policies and error handler nodes are graph configuration. Two sharp edges: a
+        handler's Command does not run the node's conditional edges, and the trace events of a failed
+        or retried attempt are lost.
+      evidence: [docs/LANGGRAPH.md]
+    adk:
+      score: 3
+      justification: >
+        Node timeout and RetryConfig exist, but there is no node level error handler: fallbacks are
+        try/except around ctx.run_node, and a failure outside such a block fails the run. A failed
+        child raises DynamicNodeFailError that has to be unwrapped.
+      evidence: [docs/ADK.md]
+  observability_and_debugging:
+    title: Observability and debugging experience
+    langgraph:
+      score: 3
+      justification: >
+        Stream events and checkpoints make a run reconstructable, but per node latency, tokens and
+        retries are not built in and the adapter computes them. LangGraph Studio and LangSmith exist
+        and were not used here.
+      evidence: [docs/LANGGRAPH.md, packages/agents_langgraph/src/agents_langgraph/trace.py]
+    adk:
+      score: 3
+      justification: >
+        Events carry node paths and usage metadata, and adk web is a built in debugging UI (the
+        workflow loads as its root agent, checked by a test, but the UI was not run against a model).
+        Per node metrics are not built in.
+      evidence: [docs/ADK.md, packages/agents_adk/src/agents_adk/trace.py]
+  built_in_evaluation_tooling:
+    title: Built in evaluation tooling
+    langgraph:
+      score: 2
+      justification: >
+        The framework has no evaluation runner; evaluation is a separate service or the shared
+        harness in this repository.
+      evidence: [docs/ADK.md]
+    adk:
+      score: 3
+      justification: >
+        adk eval with evalsets and tool trajectory metrics exists and an evalset is generated from the
+        golden set. It was not run (no model server here), and its metrics compare tool calls and
+        text, not numbers within a tolerance, so the shared harness still does the scoring.
+      evidence: [docs/ADK.md, packages/agents_adk/src/agents_adk/evalset.py]
+  testing_ergonomics:
+    title: Testing ergonomics
+    langgraph:
+      score: 4
+      justification: >
+        A graph compiles with InMemorySaver and runs against a scripted model in a few lines; nodes
+        are plain async functions.
+      evidence: [tests/fixtures/lg_helpers.py, tests/agent/test_langgraph.py]
+    adk:
+      score: 3
+      justification: >
+        Tests need a stand-in that speaks native tool calling (about twice the helper code of the
+        LangGraph tests) and an adapter over the model interface.
+      evidence: [tests/fixtures/adk_helpers.py, tests/agent/test_adk.py]
+  developer_experience:
+    title: Developer experience and learning curve
+    langgraph:
+      score: 3
+      justification: >
+        Reducers, private subgraph keys, Overwrite and the Send semantics took deliberate learning,
+        and the failure modes (InvalidUpdateError on parallel writes) are not obvious.
+      evidence: [docs/LANGGRAPH.md]
+    adk:
+      score: 3
+      justification: >
+        The model of agents as nodes is easy to read, but string instructions are templated from
+        session state (a prompt with JSON braces raises KeyError) and a node that calls ctx.run_node
+        needs rerun_on_resume=True or fails at run time.
+      evidence: [docs/ADK.md]
+  documentation_quality:
+    title: Documentation quality
+    langgraph:
+      score: 4
+      justification: >
+        The documented APIs were enough for every feature used. This is a judgement from the build,
+        not an audit of the documentation.
+      evidence: [docs/adr/007-langgraph-orchestration.md]
+    adk:
+      score: 3
+      justification: >
+        The 2.x Workflow API is newer; the exact signatures and behaviours (join nodes, resume rules,
+        confirmation payloads) were confirmed from the installed source and recorded as findings.
+      evidence: [docs/adr/008-adk-orchestration.md, docs/ADK.md]
+  api_stability:
+    title: API stability (breaking changes encountered)
+    langgraph:
+      score: 4
+      justification: >
+        Pinned to the 1.2 line (>=1.2,<1.3). No breaking change was met during the build; this covers
+        one minor version, not a long history.
+      evidence: [packages/agents_langgraph/pyproject.toml]
+    adk:
+      score: 2
+      justification: >
+        The graph Workflow is a 2.x API, the dependency is pinned to a single minor version
+        (>=2.16,<2.17), and the plan required reading migration notes. Its LiteLLM dependency had
+        compromised releases in March 2026 and needs an explicit pin.
+      evidence: [packages/agents_adk/pyproject.toml, docs/adr/008-adk-orchestration.md]
+  local_model_friendliness:
+    title: Local model friendliness
+    langgraph:
+      score: 4
+      justification: >
+        The graph is model agnostic and the workers use explicit JSON loops with a repair step, which
+        suits a small model. Not measured with the real 2B model in this repository.
+      evidence: [docs/LANGGRAPH.md, docs/adr/006-model-selection.md]
+    adk:
+      score: 3
+      justification: >
+        Native tool calling and the strict json_schema output format depend on the local server and
+        parser; the LiteLLM path needs the mcp package for requests with tools. A thin adapter over
+        the OpenAI SDK is the fallback. Not measured with the real model.
+      evidence: [docs/ADK.md, packages/agents_adk/src/agents_adk/models.py]
+  security_and_identity:
+    title: Security and identity propagation
+    langgraph:
+      score: 4
+      justification: >
+        Identity travels in config["configurable"], never in state, and every node verifies its
+        copies; a thread is private to its owner.
+      evidence: [docs/LANGGRAPH.md, docs/SECURITY.md]
+    adk:
+      score: 4
+      justification: >
+        Identity is per invocation temp: state that is never stored, the session is keyed by the
+        principal, and before_tool_callback verifies it. A collision of ids gives a second session
+        instead of an error.
+      evidence: [docs/ADK.md, docs/SECURITY.md]
+  deployment_options:
+    title: Deployment options
+    langgraph:
+      score: 3
+      justification: >
+        Neutral score. Both run as a library inside the FastAPI service here, and no managed
+        deployment was exercised, so there is no evidence to rate either higher.
+      evidence: [docs/COPILOT_API.md]
+    adk:
+      score: 3
+      justification: >
+        Neutral score, for the same reason: the adapter runs in process behind the same API, and no
+        managed runtime was exercised.
+      evidence: [docs/COPILOT_API.md]
+  ecosystem_and_maturity:
+    title: Ecosystem and maturity
+    langgraph:
+      score: 4
+      justification: >
+        A 1.x release line and a large ecosystem around it. General knowledge, not measured here.
+      evidence: [packages/agents_langgraph/pyproject.toml]
+    adk:
+      score: 3
+      justification: >
+        The 2.x workflow layer is recent and the ecosystem is smaller. General knowledge, not
+        measured here.
+      evidence: [packages/agents_adk/pyproject.toml]
+  licensing_and_vendor_neutrality:
+    title: Licensing and vendor neutrality
+    langgraph:
+      score: 4
+      justification: >
+        Open source (MIT) and model agnostic; the optional hosted tooling belongs to one vendor.
+      evidence: [https://github.com/langchain-ai/langgraph/blob/main/LICENSE]
+    adk:
+      score: 3
+      justification: >
+        Open source (Apache 2.0) and usable with other models through LiteLLM, but designed around
+        the vendor's own models and cloud runtime.
+      evidence: [https://github.com/google/adk-python/blob/main/LICENSE]

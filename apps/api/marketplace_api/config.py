@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     embedding_batch_size: int = 32
     export_max_rows: int = Field(default=10_000, ge=1, le=10_000)
 
+    copilot_max_concurrent: int = Field(default=1, ge=1, le=8)
+    copilot_queue_size: int = Field(default=8, ge=0, le=100)
+    copilot_queue_timeout_seconds: float = Field(default=60.0, gt=0)
+    copilot_run_timeout_seconds: float = Field(default=300.0, gt=0)
+    copilot_rate_per_minute: int = Field(default=20, ge=1)
+
     max_request_bytes: int = Field(default=1_048_576, ge=1024)
     trust_forwarded_for: bool = False
     log_level: str = "INFO"

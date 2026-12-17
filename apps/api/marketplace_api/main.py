@@ -15,12 +15,14 @@ from .analytics.cache import ResponseCache
 from .analytics.engine import MetricEngine
 from .analytics.reviews import EmbeddingService
 from .config import Settings, get_settings
+from .copilot.engines import CopilotEngines
+from .copilot.service import CopilotState
 from .db import Database
 from .errors import install_error_handlers
 from .logging_setup import configure_logging
 from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
 from .rate_limit import configure_login_limit, configure_public_limit, limiter
-from .routers import admin, analytics, auth, exports, health, meta, reviews, scope
+from .routers import admin, analytics, auth, copilot, exports, health, meta, reviews, scope
 from .security.throttle import LoginThrottle
 
 TAGS = [
@@ -32,6 +34,10 @@ TAGS = [
         "description": "Revenue, orders, customers, delivery and seller analytics.",
     },
     {"name": "reviews", "description": "Review search, topics and sentiment."},
+    {
+        "name": "copilot",
+        "description": "Ask questions in plain language; LangGraph or Google ADK behind one contract.",
+    },
     {"name": "meta", "description": "Filter values, metric catalogue and public statistics."},
     {"name": "exports", "description": "Audited CSV exports (permission data:export)."},
     {"name": "admin", "description": "User management and the audit log (administrators only)."},
@@ -44,13 +50,14 @@ DESCRIPTION = (
 )
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, engines: CopilotEngines | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, json_output=settings.is_production)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
+        await app.state.copilot.engines.aclose()
         await app.state.db.dispose()
 
     app = FastAPI(
@@ -86,6 +93,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.search_embeddings == "auto",
     )
 
+    app.state.copilot = CopilotState.create(settings, engines)
+
     install_error_handlers(app)
 
     v1 = APIRouter(prefix="/api/v1")
@@ -94,6 +103,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     v1.include_router(scope.router)
     v1.include_router(analytics.router)
     v1.include_router(reviews.router)
+    v1.include_router(copilot.router)
     v1.include_router(meta.router)
     v1.include_router(exports.router)
     v1.include_router(admin.router)

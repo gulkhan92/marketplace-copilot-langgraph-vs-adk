@@ -55,6 +55,18 @@ EXEMPT_CONSTANTS = [80.0, 95.0]  # interval levels printed in forecast answers
 UNIT_BY_FORMAT = {"currency_brl": "currency_brl", "integer": "integer", "percent": "percent"}
 
 
+def plan_detail(plan: SupervisorPlan) -> dict[str, Any]:
+    """What a plan trace event carries, so a client can show the plan as soon as it exists."""
+    return {
+        "language": plan.language,
+        "rephrased_query": plan.rephrased_query[:300],
+        "tasks": [
+            {"task_id": t.task_id, "worker": t.worker, "instruction": t.instruction[:200]}
+            for t in plan.tasks
+        ],
+    }
+
+
 @dataclass
 class PipelineConfig:
     spec_repairs: int = 2
@@ -180,6 +192,7 @@ class AgentPipeline:
             "supervisor_plan",
             action=plan.action,
             workers=",".join(t.worker for t in plan.tasks),
+            **plan_detail(plan),
         )
         return plan
 
@@ -194,14 +207,17 @@ class AgentPipeline:
                 clarification_question="Could you rephrase the question?",
             )
         decision = self.router.route(question)
+        plan = plan_from_route(question, decision, self.categories)
         rec.add(
             "plan",
             "router_decision",
             intent=decision.intent,
             method=decision.method,
             confidence=decision.confidence,
+            action=plan.action,
+            **plan_detail(plan),
         )
-        return plan_from_route(question, decision, self.categories)
+        return plan
 
     def _clean_plan(self, plan: SupervisorPlan) -> SupervisorPlan:
         """Drops slot values the system does not know instead of passing them to workers."""

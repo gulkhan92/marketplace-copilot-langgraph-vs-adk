@@ -104,7 +104,9 @@ async def test_openapi_documents_every_endpoint_with_examples(client) -> None:
                 continue  # 204 responses
             content = ok.get("content", {})
             if "application/json" not in content:
-                assert path.endswith(".csv") or "csv" in str(content), path
+                assert (
+                    path.endswith(".csv") or "csv" in str(content) or "text/event-stream" in content
+                ), path
                 continue
             ref = content["application/json"]["schema"]
             if "$ref" in ref:

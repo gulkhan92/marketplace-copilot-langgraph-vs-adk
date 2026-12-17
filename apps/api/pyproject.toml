@@ -18,6 +18,8 @@ dependencies = [
     "slowapi>=0.1.9",
     "structlog>=24.4",
     "agent-core",
+    "agents-langgraph",
+    "agents-adk",
     "statsmodels>=0.14",
     "pandas>=2.2",
     "numpy>=1.26",
@@ -25,6 +27,8 @@ dependencies = [
 
 [tool.uv.sources]
 agent-core = { workspace = true }
+agents-langgraph = { workspace = true }
+agents-adk = { workspace = true }
 
 [tool.uv]
 package = false

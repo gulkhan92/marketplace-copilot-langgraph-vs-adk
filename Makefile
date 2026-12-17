@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
+        copilot-client lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -61,6 +61,13 @@ llm-smoke:
 ROLE ?= analyst
 ask:
 	uv run python -m agent_core.pipeline "$(Q)" --role $(ROLE)
+
+# Usage: make copilot-client EMAIL=analyst@example.com Q="What was GMV in 2017?" FW=adk
+# (set COPILOT_PASSWORD; add GOLDEN=gq-004 instead of Q, or COMPARE=1)
+FW ?= langgraph
+copilot-client:
+	uv run python infra/scripts/copilot_client.py --email $(EMAIL) --framework $(FW) --mode $(MODE) \
+	  $(if $(GOLDEN),--golden $(GOLDEN),"$(Q)") $(if $(COMPARE),--compare)
 
 # ADK session tables (schema adk). The service also creates them on first use.
 adk-setup:

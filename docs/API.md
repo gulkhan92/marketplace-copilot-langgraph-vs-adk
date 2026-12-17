@@ -45,12 +45,17 @@ never send two refresh requests with the same cookie at the same time.
 | `GET /meta/filters` | `analytics:read` | Valid filter values, default range, metric catalogue |
 | `GET /public/stats` | none | Dataset-wide counts for the marketing site (cached, rate limited) |
 | `GET /exports/metrics.csv`, `/exports/reviews.csv` | `data:export` | Audited CSV exports |
+| `POST /copilot/chat` | `copilot:use` | Ask the copilot; streams typed server sent events (`docs/COPILOT_API.md`) |
+| `POST /copilot/compare` | `copilot:use` | Run LangGraph and ADK one after the other on one message |
+| `GET /copilot/conversations`, `/copilot/conversations/{id}` | `copilot:use` | Own conversations and messages |
+| `GET /copilot/runs/{run_id}` | `copilot:use` | A run with its normalized trace (owner or admin) |
+| `POST /copilot/runs/{run_id}/feedback` | `copilot:use` | Thumbs up or down with a reason |
 | `GET /admin/users` | `users:manage` | List users |
 | `POST /admin/users` | `users:manage` | Create a user |
 | `PATCH /admin/users/{user_id}` | `users:manage` | Change role, seller scope, name or status |
 | `GET /admin/audit-log` | `audit:read` | Read the audit log (`limit`, `before_id`, `action`) |
 
-Copilot and lab endpoints are added in later phases and follow the same conventions: a permission
+Lab endpoints are added in a later phase and follow the same conventions: a permission
 dependency plus the scoped database session.
 
 ## Common query parameters (analytics and reviews)

@@ -13,7 +13,7 @@ from typing import Any
 
 from agent_core import composer
 from agent_core.guards import check_input, detect_language
-from agent_core.pipeline import AgentPipeline, ReviewEvidence, ReviewSummary
+from agent_core.pipeline import AgentPipeline, ReviewEvidence, ReviewSummary, plan_detail
 from agent_core.prompt_store import load_prompt
 from agent_core.recorder import RunRecorder
 from agent_core.schemas import (
@@ -205,6 +205,7 @@ class Understand(BaseNode):
                 "supervisor_plan",
                 action=plan.action,
                 workers=",".join(t.worker for t in plan.tasks),
+                **plan_detail(plan),
             )
             source = "llm"
         else:
@@ -338,6 +339,7 @@ class Coordinator(BaseNode):
                 "supervisor_plan",
                 action="answer",
                 workers=",".join(t.worker for t in tasks),
+                **plan_detail(plan),
             )
             source = "llm"
         else:

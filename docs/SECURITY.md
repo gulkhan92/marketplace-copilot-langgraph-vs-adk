@@ -111,8 +111,8 @@ Administrators cannot change their own role or deactivate themselves.
 
 `app.audit_log` is append-only (a trigger rejects updates and deletes, and `app_user` has no
 update or delete privilege). Recorded events: `login`, `login_failed`, `logout`,
-`refresh_reuse_detected`, `user_create`, `user_update`, `role_change`. The actions `data_export`,
-`copilot_run` and `admin_action` are reserved for the later phases. Client addresses and emails
+`refresh_reuse_detected`, `user_create`, `user_update`, `role_change`, `copilot_run`. The actions `data_export`,
+`copilot_run` (one entry per run: framework, mode, status, answer status, guard category, role, query length and call counts, never the question text) is written by the Copilot API; `admin_action` is reserved for a later phase. Client addresses and emails
 are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 
 ## Secrets and database roles
@@ -163,3 +163,20 @@ by the principal so another identity cannot reach it, the worker tools close ove
 a tool callback compares it with the session. Approval of free-form SQL needs an admin, shows the
 sanitized statement and never offers a statement the SQL guard rejected. The default identity used
 by `adk web` and `adk eval` lives only in `packages/agents_adk/adk_apps`. Details: `docs/ADK.md`.
+
+## Copilot API
+
+* `copilot:use` is required for every copilot endpoint (viewers get 403). The identity of a run is
+  the authenticated user: role and seller scope come from the database on each request, never from
+  the request body (the body rejects unknown fields).
+* A conversation belongs to its creator. Another user, and an administrator, get 404 for its id
+  (the same answer as for a missing one), so ids cannot be probed. An administrator can read a run
+  and its trace for audit, not the conversation text.
+* Per user rate limit (`COPILOT_RATE_PER_MINUTE`) and a bounded queue for the single model server
+  (`COPILOT_QUEUE_SIZE`, `COPILOT_QUEUE_TIMEOUT_SECONDS`, `COPILOT_RUN_TIMEOUT_SECONDS`). A full
+  queue is refused at once with 503.
+* A failing run reports `internal_error` to the client; the exception is logged, not returned.
+* The stream carries no secrets: trace details are the ones the shared recorder keeps (truncated),
+  and tool results are not forwarded, only their name, outcome and a truncated error text.
+* Human in the loop (clarification, SQL approval) is off in the API; the adapters support it and
+  a later phase exposes it with an approval endpoint for administrators.

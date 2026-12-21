@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        copilot-client bench bench-report lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
+        copilot-client bench bench-report web-install web-dev web-build web-test web-e2e web-lighthouse lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -141,3 +141,22 @@ lint:
 
 check-emdash:
 	$(PY) infra/scripts/check_no_emdash.py
+
+# Frontend (apps/web): React 19, Vite, Tailwind. See docs/FRONTEND.md.
+web-install:
+	cd apps/web && npm ci && npx playwright install chromium
+
+web-dev:
+	cd apps/web && npm run dev
+
+web-build:
+	cd apps/web && npm run build
+
+web-test:
+	cd apps/web && npm test
+
+web-e2e:
+	cd apps/web && npm run e2e
+
+web-lighthouse:
+	apps/web/scripts/lighthouse.sh

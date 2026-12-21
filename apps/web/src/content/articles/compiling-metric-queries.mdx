@@ -1,0 +1,42 @@
+---
+title: "Compiling metric queries instead of free-form SQL"
+slug: "compiling-metric-queries"
+description: "Why the copilot asks the model for a small metric specification, compiles it to parameterized SQL, and treats model-written SQL as a guarded fallback."
+date: "2026-12-17"
+tags: ["text-to-sql", "semantic layer", "guardrails", "analytics"]
+cover: "/images/article-metrics.svg"
+related: ["row-level-security-for-ai-agents", "langgraph-and-adk-on-a-local-model"]
+---
+
+Letting a language model write SQL against a warehouse is the obvious way to build an analytics assistant, and the way it goes wrong in the most expensive ways. The query can be valid and still compute the wrong thing: GMV with canceled orders included, an average of averages, a join that duplicates rows. Small local models make those mistakes more often.
+
+The copilot therefore asks the model for less. For a metric question the model produces a `MetricQuerySpec`: metrics, dimensions, filters, a time grain, a date range and an optional comparison period. That is a small structured object, validated with Pydantic, and a model of any size can fill it in.
+
+## The semantic layer
+
+Metrics and dimensions are defined once in two YAML files. Each metric lists an expression for every source relation that can answer it. A compiler validates the specification against these definitions, picks the first source that supports all the requested metrics, dimensions and filters, and emits parameterized SQL. Identifiers and expressions come only from the YAML. Values are always bound parameters. When no single source can answer, the compiler says so and the question is routed elsewhere.
+
+The same compiler serves the dashboards and the copilot, so a number on a chart and the number in an answer cannot disagree because of two definitions.
+
+## Repair, then fallback
+
+When the specification fails validation, the error is appended to the conversation and the model is asked again, up to twice. If it still fails, the pipeline can fall back to free-form SQL, and that path is counted separately so a benchmark can show how often it is needed.
+
+Free-form SQL passes a parser allowlist before it runs:
+
+- exactly one `SELECT` statement,
+- schema-qualified analytics views only,
+- an allowlist of functions, which rejects `set_config` and friends,
+- no `*` and no customer identifier columns,
+- a forced `LIMIT`,
+- and the statement that executes is regenerated from the parse tree, not the text the model wrote.
+
+When human approval is switched on, only a statement that passed the guard is ever offered to an administrator, and what they see is the sanitized text.
+
+## Why this suits a small model
+
+Constrained output is easier than open-ended SQL, errors are specific enough to repair, and the expensive mistakes (wrong definitions) cannot happen because the model never writes a definition. The model is still responsible for understanding the question: which metric, which period, which filters. That part is measured as routing accuracy and slot extraction F1 in the benchmark.
+
+## What it costs
+
+Questions outside the catalogue cannot be answered through the compiler. That is a deliberate limit: the catalogue grows with a reviewed YAML change, and a question the catalogue cannot express is better refused or clarified than improvised.

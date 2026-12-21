@@ -44,6 +44,7 @@ never send two refresh requests with the same cookie at the same time.
 | `GET /reviews/{review_id}` | `reviews:search` | One review (404 outside the caller scope) |
 | `GET /meta/filters` | `analytics:read` | Valid filter values, default range, metric catalogue |
 | `GET /public/stats` | none | Dataset-wide counts for the marketing site (cached, rate limited) |
+| `POST /public/contact` | none | Contact form of the marketing site: stored in `app.contact_requests`, honeypot field, `CONTACT_RATE_LIMIT` per address (default 5 per hour), 201 `{"status": "received"}` |
 | `GET /exports/metrics.csv`, `/exports/reviews.csv` | `data:export` | Audited CSV exports |
 | `POST /copilot/chat` | `copilot:use` | Ask the copilot; streams typed server sent events (`docs/COPILOT_API.md`) |
 | `POST /copilot/compare` | `copilot:use` | Run LangGraph and ADK one after the other on one message |

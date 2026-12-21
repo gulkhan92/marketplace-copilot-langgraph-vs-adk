@@ -1,0 +1,37 @@
+---
+title: "Row-level security for AI agents"
+slug: "row-level-security-for-ai-agents"
+description: "Why seller isolation is enforced in PostgreSQL rather than in the prompt, how the scope reaches every query, and what it cost."
+date: "2026-12-17"
+tags: ["security", "postgresql", "row level security", "agents"]
+cover: "/images/article-security.svg"
+related: ["compiling-metric-queries", "langgraph-and-adk-on-a-local-model"]
+---
+
+Sellers on a marketplace may use the dashboards and the copilot, but only on their own data. When part of the system generates queries with a language model, filtering in application code or in a prompt is a weak guarantee: it holds only as long as every code path and every generated query remembers to apply it.
+
+## Isolation in the database
+
+The project enforces it where the data lives. PostgreSQL policies with `FORCE ROW LEVEL SECURITY` protect order items, orders, payments, reviews, customers, products, sellers and review chunks. A policy reads two transaction-local settings, `app.role` and `app.seller_id`, which the application sets at the start of each request transaction with bound parameters. A missing or unknown scope returns no rows.
+
+The API and the agent tools connect as non-owner roles without `BYPASSRLS`, so the policies apply to every statement they run. Each agent tool group has its own least-privilege role: one reads only the analytics views, another reads only four review tables. Both run in read-only transactions with a statement timeout and result limits.
+
+## The caveat that shapes the design
+
+The scope settings are session variables. Any SQL that runs on the connection could call `set_config` and change them. The API never executes caller-supplied SQL, but the agent layer does run model-written SQL as a fallback. That is why model SQL must pass a parser allowlist that rejects `set_config`, `SET` and every function outside an approved list, and why the SQL guard is code and not a prompt.
+
+## The cost, measured
+
+On a synthetic warehouse the size of the public dataset (about 99,000 orders and 159,000 items), the same analytical query took 4 to 8 ms without policies and 130 to 340 ms with them for a caller who is allowed to see every row. The worst case, a view joining orders and sellers, took 90 seconds because the planner chose nested loops from misestimated policy filters. Rewriting the policies did not remove the effect, because the planner cannot see that the condition is true for the caller.
+
+The decision was a separate login role, `app_full`, for roles that may see every row. It inherits the privileges of the seller role, owns nothing and bypasses the policies. The pool is chosen from the role stored in the database, never from the token. Seller requests still run under the policies, on a small slice of rows, where they cost 5 to 15 ms.
+
+That decision has a price too: a defect that routed a seller request to the unrestricted pool would bypass isolation. It is one line of code and tests exercise it.
+
+## Testing it
+
+The isolation tests check the API, direct SQL as the seller role and the agent roles. One test calls every parameterless `GET` endpoint as a seller and scans the responses for the identifiers of all other sellers, so a new endpoint is covered without anyone remembering to add a test.
+
+## What this does not claim
+
+Row Level Security limits which rows a query can see. It does not stop a model from being wrong, and it does not replace verification of answers. The two work together: the database bounds the data, and the verifier checks that the numbers in an answer came from it.

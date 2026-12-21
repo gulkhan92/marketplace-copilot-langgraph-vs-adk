@@ -1,0 +1,38 @@
+---
+title: "Hybrid retrieval over Portuguese reviews with pgvector"
+slug: "hybrid-retrieval-portuguese-reviews"
+description: "How full-text search and vector similarity are fused over written Portuguese reviews, and how review text is handled as untrusted input."
+date: "2026-12-17"
+tags: ["retrieval", "pgvector", "portuguese", "search"]
+cover: "/images/article-retrieval.svg"
+related: ["row-level-security-for-ai-agents", "compiling-metric-queries"]
+---
+
+Roughly 41 percent of the reviews in the demonstration dataset include written text, in Portuguese. Finding the reviews that explain a drop in satisfaction means matching what customers mean, not only the words they typed, and also matching the words they typed, because product names and place names are exact.
+
+## Two signals, one ranking
+
+Each written review is one chunk, with title and message joined. Search runs two queries and fuses them.
+
+- **Full text.** A PostgreSQL text search vector with the Portuguese configuration, ranked by `ts_rank_cd` over a `websearch_to_tsquery`.
+- **Vectors.** Embeddings from BAAI/bge-m3 (1024 dimensions), stored in pgvector with an HNSW index using cosine distance (`m` 16, `ef_construction` 64).
+
+The two ranked lists are combined with reciprocal rank fusion, where each result scores the sum of `1 / (60 + rank)` over the lists it appears in. Fusion needs no tuning of weights between scores that are not comparable, and a result that ranks well in both lists rises to the top. The caller can ask for `hybrid`, `keyword` or `semantic` mode.
+
+## Filters and the index
+
+Filtering by state, category, score or seller after an approximate index scan can return fewer rows than asked for, because the index returns its nearest candidates before the filter removes some. The search enables `hnsw.iterative_scan` in relaxed order, with a larger `ef_search`, for the transaction, so the scan continues until enough rows survive the filter.
+
+If the embedding model or the stored vectors are missing, hybrid search degrades to keywords and says so in the response instead of failing.
+
+## Scope and presentation
+
+Review chunks are covered by Row Level Security like every other table, so a seller's search only sees their own reviews. Results carry highlighted excerpts. Review text is untrusted, so clients escape it before inserting the highlight markers.
+
+## Review text and the copilot
+
+A review is written by a stranger, and the copilot reads it. The review worker has no SQL tool, review text is delimited as data in its prompt, and an instruction quoted from review text in a user question is removed before any model sees it. Excerpts are scrubbed of email addresses, phone numbers, CPF and CNPJ numbers and links. Every citation in an answer must be a review that was retrieved in that run, and the verifier checks it.
+
+## What is measured
+
+The benchmark reports retrieval hit at five (do the first five results contain an expected term) and citation validity per framework. The latency target for search on the full dataset is a 95th percentile under 400 ms, recorded with the other performance budgets in the project's performance notes.

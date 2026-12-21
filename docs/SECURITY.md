@@ -141,6 +141,19 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 * Access tokens cannot be revoked individually. They expire after 15 minutes and are re-checked
   against the account status on each request.
 
+## Public website (apps/web)
+
+* The contact endpoint is unauthenticated, so it is rate limited per address, validates and bounds
+  every field (the body rejects unknown fields), and has a honeypot: a request with the hidden field
+  filled is answered like a success and not stored. Validation errors do not echo input.
+* The access token is held in memory by the page and never written to storage. The refresh token
+  stays an httpOnly cookie. A session is restored only on the login and workspace pages, so public
+  pages make no authentication request.
+* The site makes no request to another origin (fonts and images are self-hosted), loads no analytics
+  and sets no cookie before sign-in. The cookie notice and policy say exactly this.
+* Content is React-rendered, review text never reaches the public pages, and the pages carry no
+  inline scripts except JSON-LD that is built from constants.
+
 ## Reporting a vulnerability
 
 Open a private security advisory on the repository or contact the maintainers. Do not include

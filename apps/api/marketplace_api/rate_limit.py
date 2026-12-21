@@ -41,3 +41,15 @@ def configure_public_limit(value: str) -> None:
 
 def public_limit() -> str:
     return _public_limit
+
+
+_contact_limit = "5/hour"
+
+
+def configure_contact_limit(value: str) -> None:
+    global _contact_limit  # noqa: PLW0603
+    _contact_limit = value
+
+
+def contact_limit() -> str:
+    return _contact_limit

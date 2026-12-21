@@ -21,8 +21,24 @@ from .db import Database
 from .errors import install_error_handlers
 from .logging_setup import configure_logging
 from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
-from .rate_limit import configure_login_limit, configure_public_limit, limiter
-from .routers import admin, analytics, auth, copilot, exports, health, meta, reviews, scope
+from .rate_limit import (
+    configure_contact_limit,
+    configure_login_limit,
+    configure_public_limit,
+    limiter,
+)
+from .routers import (
+    admin,
+    analytics,
+    auth,
+    contact,
+    copilot,
+    exports,
+    health,
+    meta,
+    reviews,
+    scope,
+)
 from .security.throttle import LoginThrottle
 
 TAGS = [
@@ -39,6 +55,7 @@ TAGS = [
         "description": "Ask questions in plain language; LangGraph or Google ADK behind one contract.",
     },
     {"name": "meta", "description": "Filter values, metric catalogue and public statistics."},
+    {"name": "contact", "description": "Public contact form of the marketing site."},
     {"name": "exports", "description": "Audited CSV exports (permission data:export)."},
     {"name": "admin", "description": "User management and the audit log (administrators only)."},
 ]
@@ -85,6 +102,7 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     limiter.enabled = settings.rate_limit_enabled
     configure_login_limit(settings.login_rate_limit)
     configure_public_limit(settings.public_rate_limit)
+    configure_contact_limit(settings.contact_rate_limit)
     app.state.metric_engine = MetricEngine(SemanticLayer.load())
     app.state.response_cache = ResponseCache(settings.analytics_cache_max_entries)
     app.state.embedder = EmbeddingService(
@@ -105,6 +123,7 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     v1.include_router(reviews.router)
     v1.include_router(copilot.router)
     v1.include_router(meta.router)
+    v1.include_router(contact.router)
     v1.include_router(exports.router)
     v1.include_router(admin.router)
     app.include_router(v1)

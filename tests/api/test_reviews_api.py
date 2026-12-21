@@ -355,3 +355,68 @@ async def test_exports_are_audited_per_actor(client, analyst, owner_dsn) -> None
         ).fetchone()
     assert (action, resource) == ("data_export", "export:reviews")
     assert ip_hash and len(ip_hash) == 64
+
+
+# Contact form ---------------------------------------------------------------------------------
+CONTACT = {
+    "name": "Ada Example",
+    "email": "Ada@Example.com",
+    "company": "Example Marketplace",
+    "message": "We would like to see the platform on our own data.",
+}
+
+
+async def contact_rows(owner_dsn: str) -> list[tuple]:
+    with psycopg.connect(owner_dsn) as conn:
+        return conn.execute(
+            "SELECT name, email, company, message FROM app.contact_requests ORDER BY created_at"
+        ).fetchall()
+
+
+async def test_a_contact_request_is_stored(make_client, owner_dsn) -> None:
+    with psycopg.connect(owner_dsn) as conn:
+        conn.execute("DELETE FROM app.contact_requests")
+        conn.commit()
+    client = await make_client()
+    response = await client.post("/api/v1/public/contact", json=CONTACT)
+    assert response.status_code == 201 and response.json() == {"status": "received"}
+    rows = await contact_rows(owner_dsn)
+    assert rows == [("Ada Example", "ada@example.com", "Example Marketplace", CONTACT["message"])]
+
+
+async def test_the_honeypot_is_answered_like_a_success_and_not_stored(
+    make_client, owner_dsn
+) -> None:
+    before = len(await contact_rows(owner_dsn))
+    client = await make_client()
+    response = await client.post(
+        "/api/v1/public/contact", json=CONTACT | {"website": "http://spam"}
+    )
+    assert response.status_code == 201 and response.json() == {"status": "received"}
+    assert len(await contact_rows(owner_dsn)) == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"email": "not-an-email"},
+        {"name": " "},
+        {"message": "short"},
+        {"message": "x" * 4001},
+        {"unexpected": "field"},
+    ],
+)
+async def test_an_invalid_contact_request_is_rejected(make_client, change) -> None:
+    client = await make_client()
+    response = await client.post("/api/v1/public/contact", json=CONTACT | change)
+    assert response.status_code == 422
+    assert "not-an-email" not in response.text
+
+
+async def test_the_contact_form_is_rate_limited(make_client) -> None:
+    client = await make_client(contact_rate_limit="2/hour")
+    statuses = [
+        (await client.post("/api/v1/public/contact", json=CONTACT | {"website": "x"})).status_code
+        for _ in range(4)
+    ]
+    assert statuses == [201, 201, 429, 429]

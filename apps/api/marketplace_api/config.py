@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     analytics_cache_max_entries: int = Field(default=512, ge=1)
     public_stats_ttl_seconds: int = Field(default=300, ge=0)
     public_rate_limit: str = "60/minute"
+    contact_rate_limit: str = "5/hour"
     search_embeddings: Literal["auto", "off"] = "auto"
     embedding_model: str = "BAAI/bge-m3"
     embedding_batch_size: int = 32

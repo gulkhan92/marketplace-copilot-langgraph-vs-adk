@@ -23,8 +23,42 @@ const legal = (kind: string) => {
   );
 };
 
+const appPage = (loader: () => Promise<{ default: ComponentType }>) => {
+  const Page = lazy(loader);
+  return (
+    <Suspense fallback={<Skeleton className="h-[60vh] w-full" aria-hidden="true" />}>
+      <Page />
+    </Suspense>
+  );
+};
+
+const AppShell = lazy(() => import("@/app/AppShell"));
+
+/** The signed-in application has its own frame and sits outside the public page shell. */
+const appRoutes: RouteObject[] = [
+  {
+    path: "app",
+    element: (
+      <Suspense fallback={<div className="container-page section-y"><Skeleton className="h-10 w-72" /></div>}>
+        <AppShell />
+      </Suspense>
+    ),
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: appPage(() => import("@/app/pages/Overview")) },
+      { path: "revenue", element: appPage(() => import("@/app/pages/Revenue")) },
+      { path: "customers", element: appPage(() => import("@/app/pages/Customers")) },
+      { path: "delivery", element: appPage(() => import("@/app/pages/Delivery")) },
+      { path: "sellers", element: appPage(() => import("@/app/pages/Sellers")) },
+      { path: "reviews", element: appPage(() => import("@/app/pages/Reviews")) },
+      { path: "*", element: appPage(() => import("@/app/pages/AppNotFound")) },
+    ],
+  },
+];
+
 /** Every page is a separate chunk, loaded when its route is first visited. */
 export const routes: RouteObject[] = [
+  ...appRoutes,
   {
     element: <PageShell />,
     errorElement: <ErrorPage />,
@@ -45,7 +79,6 @@ export const routes: RouteObject[] = [
       { path: "legal/terms", element: legal("terms") },
       { path: "legal/cookies", element: legal("cookies") },
       { path: "login", element: page(() => import("@/pages/Login")) },
-      { path: "app", element: page(() => import("@/pages/AppHome")) },
       { path: "*", element: page(() => import("@/pages/NotFound")) },
     ],
   },

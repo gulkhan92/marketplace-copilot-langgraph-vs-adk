@@ -32,7 +32,10 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, token?: 
     throw new ApiError(0, "Network error", "The service could not be reached. Check your connection and try again.");
   }
   if (response.ok) {
-    return response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+    if (response.status === 204) return undefined as T;
+    // CSV exports are text; everything else is JSON.
+    if ((response.headers.get("Content-Type") ?? "").startsWith("text/csv")) return (await response.text()) as T;
+    return (await response.json()) as T;
   }
   let problem: Problem = {};
   try {

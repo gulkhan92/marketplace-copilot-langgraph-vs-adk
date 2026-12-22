@@ -82,6 +82,9 @@
   --success: #4cc07f;
   --warning: #e6b450;
   --danger: #f2877d;
+  --success-50: #0f2a1d;
+  --warning-50: #2c2410;
+  --danger-50: #33191a;
 }
 
 @theme inline {

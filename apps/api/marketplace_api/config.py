@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     copilot_queue_timeout_seconds: float = Field(default=60.0, gt=0)
     copilot_run_timeout_seconds: float = Field(default=300.0, gt=0)
     copilot_rate_per_minute: int = Field(default=20, ge=1)
+    translate_rate_per_minute: int = Field(default=20, ge=1)
 
     max_request_bytes: int = Field(default=1_048_576, ge=1024)
     trust_forwarded_for: bool = False

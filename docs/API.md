@@ -37,10 +37,15 @@ never send two refresh requests with the same cookie at the same time.
 | `GET /analytics/orders/funnel`, `/orders/heatmap` | `analytics:read` | Order stages and weekday by hour |
 | `GET /analytics/customers/cohorts`, `/customers/new-vs-repeat` | `analytics:read` | Retention cohorts and new versus repeat customers |
 | `GET /analytics/delivery/summary`, `/delivery/distribution`, `/delivery/by-state` | `analytics:read` | Delivery performance |
-| `GET /analytics/sellers/top`, `/sellers/pareto` | `analytics:read` | Seller ranking and revenue concentration |
+| `GET /analytics/delivery/insights` | `analytics:read` | Gap between delivery and estimated date (histogram), review score by size of the gap, delivery time quartiles per state |
+| `GET /analytics/customers/by-state`, `/customers/orders-distribution` | `analytics:read` | Customers per state with repeat rate; customers by number of orders |
+| `GET /analytics/sellers/top`, `/sellers/pareto` | `analytics:read` | Seller ranking (`with_trend=true` adds a GMV series per seller) and revenue concentration |
 | `GET /analytics/forecast` | `analytics:read` | Monthly ETS forecast with 80 and 95 percent intervals |
 | `GET /reviews/search` | `reviews:search` | Hybrid full text and vector search with highlights |
 | `GET /reviews/topics`, `/reviews/sentiment-trend` | `analytics:read` | Topic sizes and sentiment over time |
+| `GET /reviews/score-distribution` | `analytics:read` | Written reviews per star rating for the filters |
+| `POST /reviews/{review_id}/translate` | `reviews:search` | Machine translation of one review with the local model, always labeled `machine_translated`. 404 outside the caller scope, 503 when the model is down, per user rate limit (`TRANSLATE_RATE_PER_MINUTE`) |
+| `GET/POST /me/saved-views`, `DELETE /me/saved-views/{id}` | `analytics:read` | Named dashboard filters of the caller (`app.saved_views`). Keys are validated, at most 50 per user, another user's view answers 404 |
 | `GET /reviews/{review_id}` | `reviews:search` | One review (404 outside the caller scope) |
 | `GET /meta/filters` | `analytics:read` | Valid filter values, default range, metric catalogue |
 | `GET /public/stats` | none | Dataset-wide counts for the marketing site (cached, rate limited) |

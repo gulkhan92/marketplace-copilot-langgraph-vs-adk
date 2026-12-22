@@ -15,7 +15,7 @@ export const STATS = {
 type Handler = (init: RequestInit | undefined, url: string) => { status?: number; body?: unknown; headers?: Record<string, string> };
 export type Routes = Record<string, Handler>;
 
-/** Replaces fetch. Unknown URLs answer 404, so a page cannot silently call an endpoint the test did not expect. */
+/** Replaces fetch. A route key ending in * matches every URL with that prefix. Unknown URLs answer 404, so a page cannot silently call an endpoint the test did not expect. */
 export function mockFetch(routes: Routes = {}) {
   const defaults: Routes = {
     "/api/v1/public/stats": () => ({ body: STATS }),
@@ -27,7 +27,7 @@ export function mockFetch(routes: Routes = {}) {
   const fn = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     calls.push({ url, init });
-    const handler = all[url];
+    const handler = all[url] ?? Object.entries(all).find(([k]) => k.endsWith("*") && url.startsWith(k.slice(0, -1)))?.[1];
     const { status = 200, body = {}, headers = {} } = handler ? handler(init, url) : { status: 404, body: { title: "Not Found", detail: url } };
     return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
   });

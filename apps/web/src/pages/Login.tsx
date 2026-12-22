@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 import { Logo } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,10 @@ export default function Login() {
   const { login, user, restore } = useAuth();
   useEffect(() => restore(), [restore]);
   const navigate = useNavigate();
+  const [search] = useSearchParams();
+  // Only an address inside the application is followed after sign-in (no open redirect).
+  const requested = search.get("next") ?? "";
+  const next = /^\/app(\/|\?|$)/.test(requested) && !requested.startsWith("//") ? requested : "/app";
   const [problem, setProblem] = useState<string | null>(null);
   const {
     register,
@@ -27,13 +31,13 @@ export default function Login() {
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema) });
 
-  if (user) return <Navigate to="/app" replace />;
+  if (user) return <Navigate to={next} replace />;
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setProblem(null);
     try {
       await login(email, password);
-      navigate("/app");
+      navigate(next);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) setProblem("The email or password is not correct.");
       else if (error instanceof ApiError && error.status === 429)

@@ -37,7 +37,6 @@ const TEXT: [string, string][] = [
 
 describe.each([["light", light], ["dark", dark]] as const)("%s theme tokens", (_name, scope) => {
   it.each(TEXT)("%s on %s meets 4.5:1", (fg, bg) => {
-    if (scope === dark && (fg.endsWith("-50") || bg.endsWith("-50"))) return; // soft fills are light theme only
     expect(ratio(resolve(`var(--${fg})`, scope), resolve(`var(--${bg})`, scope))).toBeGreaterThanOrEqual(4.5);
   });
   it("focus ring has 3:1 against the background", () => {

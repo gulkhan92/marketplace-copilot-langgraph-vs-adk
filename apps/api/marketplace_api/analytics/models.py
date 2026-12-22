@@ -344,6 +344,9 @@ class SellerRow(BaseModel):
     on_time_rate: float | None
     avg_review_score: float | None
     share: float | None
+    trend: list[float | None] = Field(
+        default_factory=list, description="GMV per period over the window, for a sparkline"
+    )
 
 
 class TopSellersResponse(BaseModel):
@@ -658,3 +661,129 @@ class FilterOptions(BaseModel):
     compare_modes: list[str]
     metrics: list[MetricInfo]
     commission_rate_default: float
+
+
+class GapBin(BaseModel):
+    lower: int
+    upper: int | None
+    orders: int
+
+
+class ImpactBucket(BaseModel):
+    key: str
+    label: str
+    orders: int
+    reviewed_orders: int
+    avg_review_score: float | None
+    low_score_share: float | None
+
+
+class StateSpread(BaseModel):
+    state: str
+    label: str | None
+    orders: int
+    p05: float | None
+    q1: float | None
+    median: float | None
+    q3: float | None
+    p95: float | None
+
+
+class DeliveryInsights(BaseModel):
+    model_config = example(
+        {
+            "period": {"date_from": "2018-01-01", "date_to": "2018-06-30"},
+            "orders": 5000,
+            "mean_gap_days": -11.2,
+            "median_gap_days": -12.0,
+            "gap_bins": [{"lower": -30, "upper": -27, "orders": 12}],
+            "review_impact": [
+                {
+                    "key": "late_1_3",
+                    "label": "1 to 3 days late",
+                    "orders": 200,
+                    "reviewed_orders": 190,
+                    "avg_review_score": 3.1,
+                    "low_score_share": 0.42,
+                }
+            ],
+            "state_spread": [
+                {
+                    "state": "SP",
+                    "label": "Sao Paulo",
+                    "orders": 2100,
+                    "p05": 3.1,
+                    "q1": 5.9,
+                    "median": 8.2,
+                    "q3": 11.7,
+                    "p95": 21.0,
+                }
+            ],
+            "note": "The gap is the delivery date minus the estimated date, in days.",
+        }
+    )
+    period: Period
+    orders: int
+    mean_gap_days: float | None
+    median_gap_days: float | None
+    gap_bins: list[GapBin]
+    review_impact: list[ImpactBucket]
+    state_spread: list[StateSpread]
+    note: str
+
+
+class TranslationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target: str = Field(default="en", pattern="^(en|pt)$")
+
+
+class Translation(BaseModel):
+    model_config = example(
+        {
+            "review_id": 12,
+            "source_language": "pt",
+            "target_language": "en",
+            "text": "The delivery was very late.",
+            "machine_translated": True,
+            "model": "local model",
+        }
+    )
+    review_id: int
+    source_language: str
+    target_language: str
+    text: str
+    machine_translated: bool = True
+    model: str
+
+
+class OrdersPerCustomerBin(BaseModel):
+    orders: int = Field(description="Number of valid orders; the last bin is open ended")
+    open_ended: bool = False
+    customers: int
+    share: float | None
+
+
+class OrdersPerCustomerResponse(BaseModel):
+    model_config = example(
+        {
+            "period": {"date_from": "2018-01-01", "date_to": "2018-06-30"},
+            "customers": 5000,
+            "repeat_customers": 150,
+            "repeat_share": 0.03,
+            "bins": [{"orders": 1, "open_ended": False, "customers": 4850, "share": 0.97}],
+            "note": "Customers are counted by their orders inside the selected range.",
+        }
+    )
+    period: Period
+    customers: int
+    repeat_customers: int
+    repeat_share: float | None
+    bins: list[OrdersPerCustomerBin]
+    note: str
+
+
+class ScoreDistribution(BaseModel):
+    model_config = example({"total": 4000, "average": 4.1, "counts": [200, 100, 300, 900, 2500]})
+    total: int
+    average: float | None
+    counts: list[int] = Field(description="Reviews with 1, 2, 3, 4 and 5 stars")

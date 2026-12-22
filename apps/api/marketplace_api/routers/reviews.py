@@ -15,10 +15,13 @@ from ..analytics.models import (
     ReviewDetail,
     ReviewHit,
     ReviewSearchResponse,
+    ScoreDistribution,
     SentimentPoint,
     SentimentTrendResponse,
     TopicRow,
     TopicsResponse,
+    Translation,
+    TranslationRequest,
 )
 from ..analytics.periods import DateRange, fill_periods
 from ..analytics.reviews import (
@@ -27,6 +30,7 @@ from ..analytics.reviews import (
     SemanticUnavailableError,
     search_reviews,
 )
+from ..analytics.translate import TranslationUnavailableError, Translator
 from ..deps import Principal, get_scoped_db, require_permission
 from ..errors import ProblemError, problem_responses
 from ..security.permissions import Permission
@@ -236,6 +240,34 @@ async def sentiment_trend(ctx: Ctx, grain: Literal["week", "month"] = "month") -
 
 
 @router.get(
+    "/score-distribution",
+    response_model=ScoreDistribution,
+    summary="Review score distribution",
+    responses=COMMON,
+)
+async def score_distribution(ctx: Ctx) -> Response:
+    """Number of written reviews per star rating for the selected filters."""
+
+    async def compute(session: AsyncSession) -> ScoreDistribution:
+        clauses, params = ReviewFilters(ctx.filters).clauses("c")
+        where = "".join(f" AND {c}" for c in clauses)
+        rows = await fetch(
+            session,
+            f"SELECT c.score, count(*) AS n FROM rag.review_chunks c WHERE true{where} GROUP BY 1",
+            params,
+        )
+        counts = [0, 0, 0, 0, 0]
+        for r in rows:
+            if 1 <= int(r["score"]) <= 5:
+                counts[int(r["score"]) - 1] = int(r["n"])
+        total = sum(counts)
+        average = sum((i + 1) * n for i, n in enumerate(counts)) / total if total else None
+        return ScoreDistribution(total=total, average=average, counts=counts)
+
+    return await ctx.respond("score-distribution", {}, compute)
+
+
+@router.get(
     "/{review_id}",
     response_model=ReviewDetail,
     summary="Review detail",
@@ -263,3 +295,60 @@ async def review_detail(
     row = rows[0]
     row["state"] = (row["state"] or "").strip() or None
     return ReviewDetail(**row)
+
+
+def get_translator(request: Request) -> Translator:
+    translator: Translator = request.app.state.translator
+    return translator
+
+
+@router.post(
+    "/{review_id}/translate",
+    response_model=Translation,
+    summary="Machine translation of a review",
+    responses=problem_responses(401, 403, 404, 429, 503),
+)
+async def translate_review(
+    review_id: int,
+    request: Request,
+    body: TranslationRequest | None = None,
+    principal: Principal = Depends(require_permission(Permission.REVIEWS_SEARCH)),  # noqa: B008
+    session: AsyncSession = Depends(get_scoped_db),
+    translator: Translator = Depends(get_translator),
+) -> Translation:
+    """Translates the text of one review the caller can see. The result is always labeled as
+    machine translated. A per-user rate limit protects the model server."""
+    target = (body or TranslationRequest()).target
+    wait = request.app.state.translate_limiter.check(str(principal.user_id))
+    if wait is not None:
+        raise ProblemError(
+            429,
+            "translation-rate-limited",
+            "Too many translations",
+            "Try again in a moment.",
+            {"Retry-After": str(int(wait) + 1)},
+        )
+    rows = await fetch(
+        session,
+        "SELECT chunk_id AS id, text, language FROM rag.review_chunks WHERE chunk_id = :id",
+        {"id": review_id},
+    )
+    if not rows:
+        raise ProblemError(404, "review-not-found", "Review not found")
+    row = rows[0]
+    if row["language"] == target:
+        translated = row["text"]
+    else:
+        try:
+            translated = await translator.translate(row["text"], row["language"], target)
+        except TranslationUnavailableError as exc:
+            raise ProblemError(
+                503, "translation-unavailable", "Translation unavailable", str(exc)
+            ) from exc
+    return Translation(
+        review_id=row["id"],
+        source_language=row["language"],
+        target_language=target,
+        text=translated,
+        model=getattr(translator, "model", "") or "local model",
+    )

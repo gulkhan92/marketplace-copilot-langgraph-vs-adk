@@ -22,22 +22,28 @@ from ..analytics.models import (
     CohortResponse,
     CohortRow,
     DeliveryDistribution,
+    DeliveryInsights,
     DeliverySummary,
     DistributionBin,
     ForecastPoint,
     ForecastResponse,
     FunnelResponse,
     FunnelStage,
+    GapBin,
     HeatmapResponse,
+    ImpactBucket,
     KpiResponse,
     MetricInfo,
     NewRepeatPoint,
     NewRepeatResponse,
+    OrdersPerCustomerBin,
+    OrdersPerCustomerResponse,
     ParetoPoint,
     ParetoResponse,
     SellerRow,
     SeriesPoint,
     SparkPoint,
+    StateSpread,
     TimeseriesResponse,
     TopSellersResponse,
 )
@@ -483,6 +489,79 @@ async def new_vs_repeat(ctx: Ctx, grain: Literal["week", "month", "quarter"] = "
 
 
 @router.get(
+    "/customers/by-state",
+    response_model=BreakdownResponse,
+    summary="Customers by state",
+    responses=COMMON,
+)
+async def customers_by_state(ctx: Ctx) -> Response:
+    """Unique customers by customer state with the repeat rate, for the customer map."""
+
+    async def compute(session: AsyncSession) -> BreakdownResponse:
+        labels = await state_labels(session)
+        result = await breakdown(
+            ctx, session, "state", "unique_customers", ["repeat_rate", "orders"], 100, labels
+        )
+        total = sum(r.value or 0 for r in result.rows)
+        result.total = total
+        for r in result.rows:
+            r.share = (r.value / total) if total and r.value is not None else None
+        return result
+
+    return await ctx.respond("customers-by-state", {}, compute)
+
+
+ORDER_BINS = 5
+
+
+@router.get(
+    "/customers/orders-distribution",
+    response_model=OrdersPerCustomerResponse,
+    summary="Orders per customer",
+    responses=COMMON,
+)
+async def orders_per_customer(ctx: Ctx) -> Response:
+    """How many customers placed 1, 2, 3, 4 or 5 or more valid orders inside the range. The low
+    share of repeat customers is a property of the public dataset, not an error."""
+
+    async def compute(session: AsyncSession) -> OrdersPerCustomerResponse:
+        window = await resolve_window(ctx, session)
+        clauses, params = FilterBuilder(ctx.engine.layer).where(
+            "orders", ctx.filters, date_from=window.start, date_to=window.end
+        )
+        where = "".join(f" AND {c}" for c in clauses)
+        rows = await fetch(
+            session,
+            "SELECT least(n, :cap) AS bin, count(*) AS customers FROM ("
+            "SELECT customer_unique_id, count(*) AS n FROM analytics.orders_enriched "
+            f"WHERE is_valid{where} GROUP BY 1) t GROUP BY 1 ORDER BY 1",
+            params | {"cap": ORDER_BINS},
+        )
+        counts = {int(r["bin"]): int(r["customers"]) for r in rows}
+        total = sum(counts.values())
+        bins = [
+            OrdersPerCustomerBin(
+                orders=i,
+                open_ended=i == ORDER_BINS,
+                customers=counts.get(i, 0),
+                share=(counts.get(i, 0) / total) if total else None,
+            )
+            for i in range(1, ORDER_BINS + 1)
+        ]
+        repeat = total - counts.get(1, 0)
+        return OrdersPerCustomerResponse(
+            period=service.period_model(window),
+            customers=total,
+            repeat_customers=repeat,
+            repeat_share=(repeat / total) if total else None,
+            bins=bins,
+            note="Customers are counted by their valid orders inside the selected range.",
+        )
+
+    return await ctx.respond("orders-distribution", {}, compute)
+
+
+@router.get(
     "/delivery/summary",
     response_model=DeliverySummary,
     summary="Delivery performance",
@@ -562,6 +641,135 @@ async def delivery_distribution(
     return await ctx.respond("delivery-distribution", {"bin": bin_days}, compute)
 
 
+GAP_BIN_DAYS = 3
+GAP_LIMIT = 30
+IMPACT_BUCKETS = [
+    ("early_8plus", "8 or more days early", "gap_days <= -8"),
+    ("early_1_7", "1 to 7 days early", "gap_days BETWEEN -7 AND -1"),
+    ("on_day", "On the estimated day", "gap_days = 0"),
+    ("late_1_3", "1 to 3 days late", "gap_days BETWEEN 1 AND 3"),
+    ("late_4_7", "4 to 7 days late", "gap_days BETWEEN 4 AND 7"),
+    ("late_8plus", "8 or more days late", "gap_days >= 8"),
+]
+MIN_STATE_ORDERS = 20
+
+
+@router.get(
+    "/delivery/insights",
+    response_model=DeliveryInsights,
+    summary="Delivery gap, review impact and spread by state",
+    responses=COMMON,
+)
+async def delivery_insights(ctx: Ctx) -> Response:
+    """Three views of delivery performance for delivered orders: the histogram of the gap between
+    the delivery date and the estimated date, the average review score by size of the gap, and the
+    quartiles of delivery time per customer state (states with fewer than 20 orders are left out)."""
+
+    async def compute(session: AsyncSession) -> DeliveryInsights:
+        window = await resolve_window(ctx, session)
+        labels = await state_labels(session)
+        clauses, params = FilterBuilder(ctx.engine.layer).where(
+            "orders", ctx.filters, date_from=window.start, date_to=window.end
+        )
+        where = "".join(f" AND {c}" for c in clauses)
+        base = (
+            "WITH g AS (SELECT e.*, (f.delivered_customer_ts::date - f.estimated_delivery_ts::date) "
+            "AS gap_days FROM analytics.orders_enriched e "
+            "JOIN core.fact_orders f ON f.order_id = e.order_id "
+            "WHERE e.is_delivered AND f.delivered_customer_ts IS NOT NULL) "
+        )
+        stats = (
+            await fetch(
+                session,
+                base + "SELECT count(*) AS n, avg(gap_days) AS mean, "
+                "percentile_cont(0.5) WITHIN GROUP (ORDER BY gap_days) AS median "
+                f"FROM g WHERE true{where}",
+                params,
+            )
+        )[0]
+        bin_rows = await fetch(
+            session,
+            base + "SELECT floor((greatest(least(gap_days, :cap), -:cap)) / :w)::int AS bin, "
+            f"count(*) AS orders FROM g WHERE true{where} GROUP BY 1 ORDER BY 1",
+            params | {"cap": GAP_LIMIT, "w": GAP_BIN_DAYS},
+        )
+        counts = {int(r["bin"]): int(r["orders"]) for r in bin_rows}
+        low, high = -GAP_LIMIT // GAP_BIN_DAYS, GAP_LIMIT // GAP_BIN_DAYS
+        gap_bins = [
+            GapBin(
+                lower=i * GAP_BIN_DAYS,
+                upper=None if i == high else (i + 1) * GAP_BIN_DAYS - 1,
+                orders=counts.get(i, 0),
+            )
+            for i in range(low, high + 1)
+        ]
+        cases = ", ".join(
+            f"count(*) FILTER (WHERE {cond}) AS {key}_n, "
+            f"count(review_score) FILTER (WHERE {cond}) AS {key}_r, "
+            f"avg(review_score) FILTER (WHERE {cond}) AS {key}_avg, "
+            f"avg((review_score <= 2)::int) FILTER (WHERE {cond} AND review_score IS NOT NULL) "
+            f"AS {key}_low"
+            for key, _, cond in IMPACT_BUCKETS
+        )
+        impact = (await fetch(session, base + f"SELECT {cases} FROM g WHERE true{where}", params))[
+            0
+        ]
+        review_impact = [
+            ImpactBucket(
+                key=key,
+                label=label,
+                orders=int(impact[f"{key}_n"] or 0),
+                reviewed_orders=int(impact[f"{key}_r"] or 0),
+                avg_review_score=_round(impact[f"{key}_avg"], 2),
+                low_score_share=_round(impact[f"{key}_low"], 4),
+            )
+            for key, label, _ in IMPACT_BUCKETS
+        ]
+        spread_rows = await fetch(
+            session,
+            base + "SELECT customer_state AS state, count(*) AS n, "
+            "percentile_cont(0.05) WITHIN GROUP (ORDER BY delivery_days) AS p05, "
+            "percentile_cont(0.25) WITHIN GROUP (ORDER BY delivery_days) AS q1, "
+            "percentile_cont(0.5) WITHIN GROUP (ORDER BY delivery_days) AS median, "
+            "percentile_cont(0.75) WITHIN GROUP (ORDER BY delivery_days) AS q3, "
+            "percentile_cont(0.95) WITHIN GROUP (ORDER BY delivery_days) AS p95 "
+            f"FROM g WHERE delivery_days IS NOT NULL{where} "
+            "GROUP BY 1 HAVING count(*) >= :min_orders ORDER BY median DESC, 1",
+            params | {"min_orders": MIN_STATE_ORDERS},
+        )
+        spread = [
+            StateSpread(
+                state=str(r["state"]).strip(),
+                label=labels.get(str(r["state"]).strip()),
+                orders=int(r["n"]),
+                p05=_round(r["p05"], 1),
+                q1=_round(r["q1"], 1),
+                median=_round(r["median"], 1),
+                q3=_round(r["q3"], 1),
+                p95=_round(r["p95"], 1),
+            )
+            for r in spread_rows
+        ]
+        return DeliveryInsights(
+            period=service.period_model(window),
+            orders=int(stats["n"]),
+            mean_gap_days=_round(stats["mean"], 2),
+            median_gap_days=_round(stats["median"], 1),
+            gap_bins=gap_bins,
+            review_impact=review_impact,
+            state_spread=spread,
+            note="The gap is the delivery date minus the estimated date in days (negative means "
+            "early). Gaps beyond 30 days are grouped into the end bins. Review impact uses the "
+            "orders that have a review.",
+        )
+
+    return await ctx.respond("delivery-insights", {}, compute)
+
+
+def _round(value: Any, digits: int) -> float | None:
+    return None if value is None else round(float(value), digits)
+
+
 @router.get(
     "/delivery/by-state",
     response_model=BreakdownResponse,
@@ -585,8 +793,13 @@ async def delivery_by_state(ctx: Ctx) -> Response:
 @router.get(
     "/sellers/top", response_model=TopSellersResponse, summary="Top sellers", responses=COMMON
 )
-async def top_sellers(ctx: Ctx, limit: Annotated[int, Query(ge=1, le=100)] = 10) -> Response:
-    """Sellers ranked by GMV with orders, on-time rate and average review score."""
+async def top_sellers(
+    ctx: Ctx,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    with_trend: Annotated[bool, Query(description="Add a GMV series per seller")] = False,
+) -> Response:
+    """Sellers ranked by GMV with orders, on-time rate and average review score. With
+    `with_trend` each seller also carries its GMV per period (a sparkline)."""
 
     async def compute(session: AsyncSession) -> TopSellersResponse:
         window = await resolve_window(ctx, session)
@@ -614,6 +827,25 @@ async def top_sellers(ctx: Ctx, limit: Annotated[int, Query(ge=1, le=100)] = 10)
             )
             quality = {r["seller_id"]: r for r in await ctx.engine.run(session, qspec)}
         total = grand.get("gmv")
+        trends: dict[str, list[float | None]] = {}
+        if with_trend and ids:
+            grain = service.default_grain(window, None)
+            periods = fill_periods(window, grain)
+            tspec = ctx.engine.spec(
+                ["gmv"],
+                ctx.filters.model_copy(update={"seller_id": ids}),
+                window,
+                dimensions=["seller_id"],
+                grain=grain,
+                limit=10_000,
+            )
+            by_seller: dict[str, dict[Any, Any]] = {i: {} for i in ids}
+            for r in await ctx.engine.run(session, tspec):
+                by_seller.setdefault(r["seller_id"], {})[r["period"]] = r["gmv"]
+            trends = {
+                sid: [float(values.get(p) or 0.0) for p in periods]
+                for sid, values in by_seller.items()
+            }
         sellers = [
             SellerRow(
                 seller_id=r["seller_id"],
@@ -622,6 +854,7 @@ async def top_sellers(ctx: Ctx, limit: Annotated[int, Query(ge=1, le=100)] = 10)
                 on_time_rate=quality.get(r["seller_id"], {}).get("on_time_rate"),
                 avg_review_score=quality.get(r["seller_id"], {}).get("avg_review_score"),
                 share=(r["gmv"] / total) if total and r["gmv"] is not None else None,
+                trend=trends.get(r["seller_id"], []),
             )
             for r in rows
         ]
@@ -629,7 +862,7 @@ async def top_sellers(ctx: Ctx, limit: Annotated[int, Query(ge=1, le=100)] = 10)
             period=service.period_model(window), total_gmv=total, sellers=sellers
         )
 
-    return await ctx.respond("top-sellers", {"limit": limit}, compute)
+    return await ctx.respond("top-sellers", {"limit": limit, "trend": with_trend}, compute)
 
 
 @router.get(

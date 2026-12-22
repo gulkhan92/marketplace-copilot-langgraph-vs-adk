@@ -88,7 +88,7 @@ describe("contact form", () => {
 });
 
 describe("login", () => {
-  const user = { user_id: "1", email: "analyst@example.com", display_name: "Demo Analyst", role: "analyst", seller_id: null };
+  const user = { user_id: "1", email: "analyst@example.com", display_name: "Demo Analyst", role: "analyst", seller_id: null, permissions: ["analytics:read", "reviews:search", "data:export"] };
   const login = async () => {
     await fill(/^Email/, "analyst@example.com");
     await fill(/^Password/, "correct horse battery");
@@ -128,9 +128,9 @@ describe("login", () => {
     const { router } = renderRoute("/login");
     await screen.findByRole("heading", { level: 1, name: "Log in" });
     await login();
-    expect(await screen.findByRole("heading", { level: 1, name: "Signed in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/app");
-    expect(screen.getByText(/Demo Analyst/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Account menu for Demo Analyst/ })).toBeInTheDocument();
     const me = calls.find((c) => c.url.endsWith("/auth/me"))!;
     expect((me.init!.headers as Headers).get("Authorization")).toBe("Bearer tok-123");
     expect(JSON.stringify({ ...window.localStorage })).not.toContain("tok-123");
@@ -145,9 +145,10 @@ describe("login", () => {
       "/api/v1/auth/logout": () => ({ status: 204 }),
     });
     const { router } = renderRoute("/app");
-    expect(await screen.findByRole("heading", { level: 1, name: "Signed in" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
     expect((calls.find((c) => c.url.endsWith("/auth/refresh"))!.init!.headers as Headers).get("X-CSRF-Protection")).toBe("1");
-    await userEvent.click(screen.getByRole("button", { name: "Log out" }));
+    await userEvent.click(screen.getByRole("button", { name: /Account menu/ }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Log out/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
     expect(calls.some((c) => c.url.endsWith("/auth/logout"))).toBe(true);
   });

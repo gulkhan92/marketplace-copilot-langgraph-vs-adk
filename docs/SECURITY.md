@@ -154,6 +154,24 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 * Content is React-rendered, review text never reaches the public pages, and the pages carry no
   inline scripts except JSON-LD that is built from constants.
 
+## Application (apps/web, signed in)
+
+* The access token is renewed silently before it expires and a request that still gets a 401 is
+  retried once after a refresh. When the refresh is refused the session ends and a dialog sends the
+  user to sign in; after a period of inactivity a dialog counts down before signing out.
+* Every route of the application is behind a guard. A page the role cannot use shows a 403 state and
+  has no link; the API remains the authority (each endpoint checks the permission itself).
+* After sign-in only an address inside the application is followed (`next=/app...`), so the login page
+  cannot be used as an open redirect.
+* Query keys carry the account id, so cached data is never shown to another account in the same tab.
+* Saved views (`/me/saved-views`) accept only known filter keys with bounded string values, belong to
+  their owner (another user's view answers 404) and are capped per user.
+* Review translation sends the text of one review the caller can see to the local model, delimited as
+  data. It is rate limited per user and the response is labeled as machine translated.
+* CSV downloads built in the browser neutralize spreadsheet formulas, like the server exports.
+* The theme and the navigation state are the only things kept in `localStorage`. The access token is
+  never stored.
+
 ## Reporting a vulnerability
 
 Open a private security advisory on the repository or contact the maintainers. Do not include

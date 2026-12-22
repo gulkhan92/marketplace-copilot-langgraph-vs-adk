@@ -14,8 +14,10 @@ from . import __version__
 from .analytics.cache import ResponseCache
 from .analytics.engine import MetricEngine
 from .analytics.reviews import EmbeddingService
+from .analytics.translate import LocalModelTranslator
 from .config import Settings, get_settings
 from .copilot.engines import CopilotEngines
+from .copilot.gate import UserRateLimiter
 from .copilot.service import CopilotState
 from .db import Database
 from .errors import install_error_handlers
@@ -37,6 +39,7 @@ from .routers import (
     health,
     meta,
     reviews,
+    saved_views,
     scope,
 )
 from .security.throttle import LoginThrottle
@@ -49,7 +52,8 @@ TAGS = [
         "name": "analytics",
         "description": "Revenue, orders, customers, delivery and seller analytics.",
     },
-    {"name": "reviews", "description": "Review search, topics and sentiment."},
+    {"name": "reviews", "description": "Review search, topics, sentiment and translation."},
+    {"name": "saved views", "description": "Named dashboard filters of the signed-in user."},
     {
         "name": "copilot",
         "description": "Ask questions in plain language; LangGraph or Google ADK behind one contract.",
@@ -105,6 +109,8 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     configure_contact_limit(settings.contact_rate_limit)
     app.state.metric_engine = MetricEngine(SemanticLayer.load())
     app.state.response_cache = ResponseCache(settings.analytics_cache_max_entries)
+    app.state.translator = LocalModelTranslator()
+    app.state.translate_limiter = UserRateLimiter(settings.translate_rate_per_minute)
     app.state.embedder = EmbeddingService(
         settings.embedding_model,
         settings.embedding_batch_size,
@@ -119,6 +125,7 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     v1.include_router(health.router)
     v1.include_router(auth.router)
     v1.include_router(scope.router)
+    v1.include_router(saved_views.router)
     v1.include_router(analytics.router)
     v1.include_router(reviews.router)
     v1.include_router(copilot.router)

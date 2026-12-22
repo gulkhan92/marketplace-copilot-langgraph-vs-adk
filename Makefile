@@ -1,6 +1,6 @@
 .PHONY: setup db-native db-up db-down db-migrate data-download data-verify data-validate data-reference \
         data-load data-sample data-embed data-sentiment data-topics data-eval data-nlp \
-        copilot-client bench bench-report web-install web-dev web-build web-test web-e2e web-lighthouse lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api https perf-db perf-seed perf test test-db lint check-emdash
+        copilot-client bench bench-report web-install web-dev web-build web-test web-e2e web-lighthouse lg-setup lg-ask adk-setup adk-ask adk-evalset llm-up llm-smoke ask bakeoff db-seed api api-stand-in https perf-db perf-seed perf test test-db lint check-emdash
 
 PY = uv run python
 
@@ -47,6 +47,10 @@ db-seed:
 
 api:
 	cd apps/api && uv run python -m marketplace_api
+
+# The API with a scripted stand-in for the model (demos and browser tests; not a measurement).
+api-stand-in:
+	uv run python infra/scripts/stand_in_api.py
 
 https:
 	./infra/scripts/local_https.sh run

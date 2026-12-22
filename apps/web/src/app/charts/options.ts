@@ -26,7 +26,7 @@ const strong = (text: string) => `<strong>${text}</strong>`;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Pattern fills are on only where several categories share one chart and color would be the only cue. */
-const baseOption = (t: Tokens, decal = false) => ({ ...base(t), aria: { enabled: true, decal: { show: decal } } });
+const baseOption = (t: Tokens, decal = false) => ({ ...base(t), aria: { enabled: true, label: { enabled: false }, decal: { show: decal } } });
 
 // ---------------------------------------------------------------------------------------------
 // Revenue

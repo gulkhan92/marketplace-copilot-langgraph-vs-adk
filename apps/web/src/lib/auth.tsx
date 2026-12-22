@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ApiError, apiFetch } from "./api";
+import { API_BASE, ApiError, apiFetch } from "./api";
 
 export type User = {
   user_id: string;
@@ -26,9 +26,13 @@ type AuthState = {
   logout: () => Promise<void>;
   /** Fetches with the access token. A 401 triggers one silent refresh and one retry. */
   api: AuthedFetch;
+  /** Like `api` but returns the raw Response, for streams. A 401 refreshes once and retries. */
+  raw: (path: string, init?: RequestInit) => Promise<Response>;
   /** Asks for a new access token now (the idle dialog uses it). Resolves false when the session is gone. */
   refreshNow: () => Promise<boolean>;
   can: (permission: string) => boolean;
+  /** Updates the shown profile after the server accepted a change (display name). */
+  updateUser: (patch: Partial<User>) => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -164,13 +168,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refreshNow],
   );
 
+  const raw = useCallback(
+    async (path: string, init: RequestInit = {}) => {
+      const send = () => {
+        const headers = new Headers(init.headers);
+        if (tokenRef.current) headers.set("Authorization", `Bearer ${tokenRef.current}`);
+        return fetch(`${API_BASE}${path}`, { ...init, headers, credentials: "include" });
+      };
+      const first = await send();
+      if (first.status !== 401 || !tokenRef.current) return first;
+      return (await refreshNow()) ? send() : first;
+    },
+    [refreshNow],
+  );
+
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const updateUser = useCallback((patch: Partial<User>) => setUser((u) => (u ? { ...u, ...patch } : u)), []);
 
   const can = useCallback((permission: string) => !!user?.permissions?.includes(permission), [user]);
 
   const value = useMemo(
-    () => ({ user, token, settled, sessionEnded, restore, login, logout, api, refreshNow, can }),
-    [user, token, settled, sessionEnded, restore, login, logout, api, refreshNow, can],
+    () => ({ user, token, settled, sessionEnded, restore, login, logout, api, raw, refreshNow, can, updateUser }),
+    [user, token, settled, sessionEnded, restore, login, logout, api, raw, refreshNow, can, updateUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

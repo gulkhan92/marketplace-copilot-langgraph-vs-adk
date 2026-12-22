@@ -21,6 +21,7 @@ from .copilot.gate import UserRateLimiter
 from .copilot.service import CopilotState
 from .db import Database
 from .errors import install_error_handlers
+from .lab.jobs import JobRegistry
 from .logging_setup import configure_logging
 from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
 from .rate_limit import (
@@ -30,6 +31,7 @@ from .rate_limit import (
     limiter,
 )
 from .routers import (
+    account,
     admin,
     analytics,
     auth,
@@ -37,6 +39,7 @@ from .routers import (
     copilot,
     exports,
     health,
+    lab,
     meta,
     reviews,
     saved_views,
@@ -54,6 +57,11 @@ TAGS = [
     },
     {"name": "reviews", "description": "Review search, topics, sentiment and translation."},
     {"name": "saved views", "description": "Named dashboard filters of the signed-in user."},
+    {"name": "account", "description": "Profile and password of the signed-in user."},
+    {
+        "name": "framework lab",
+        "description": "Stored benchmark runs, failure examples and small runs.",
+    },
     {
         "name": "copilot",
         "description": "Ask questions in plain language; LangGraph or Google ADK behind one contract.",
@@ -109,6 +117,7 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     configure_contact_limit(settings.contact_rate_limit)
     app.state.metric_engine = MetricEngine(SemanticLayer.load())
     app.state.response_cache = ResponseCache(settings.analytics_cache_max_entries)
+    app.state.bench_jobs = JobRegistry()
     app.state.translator = LocalModelTranslator()
     app.state.translate_limiter = UserRateLimiter(settings.translate_rate_per_minute)
     app.state.embedder = EmbeddingService(
@@ -126,6 +135,8 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     v1.include_router(auth.router)
     v1.include_router(scope.router)
     v1.include_router(saved_views.router)
+    v1.include_router(account.router)
+    v1.include_router(lab.router)
     v1.include_router(analytics.router)
     v1.include_router(reviews.router)
     v1.include_router(copilot.router)

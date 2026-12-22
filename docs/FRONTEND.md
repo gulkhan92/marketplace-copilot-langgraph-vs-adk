@@ -122,6 +122,45 @@ Choices worth knowing:
   orders, 3,000 sellers). It exercises every chart at realistic volume, but its patterns (a flat
   on-time rate, uniform categories) are not those of the real dataset.
 
+## Copilot, Framework Lab, administration and settings (Phase 11)
+
+| Screen | What it does | Where |
+|---|---|---|
+| Copilot | Chat with LangGraph, Google ADK or both (Compare), mode A or B, conversation list, example prompts for the role, streamed answer, markdown, charts from `ChartSpec`, review citations in a side panel, follow-up chips, feedback, copy and export | `pages/Copilot.tsx`, `copilot/` |
+| Trace panel | Collapsible: original and rephrased query, language, plan and who decided it, every step with duration, tokens and arguments, retry and fallback markers, generated SQL for admin and analyst only | `copilot/TracePanel.tsx` |
+| Compare | Two columns, a metrics strip (latency, tokens, steps, model calls), a plan diff, a line diff of the answers, and the note that the runs were sequential | `copilot/ComparePanel.tsx`, `copilot/diff.ts` |
+| Framework Lab | Scorecard radar with adjustable weights, stored benchmark runs with filters, accuracy by category, latency histogram, failure browser with the stored trace, a small run for admins, link to `docs/COMPARISON.md` | `pages/Lab.tsx`, `lab/` |
+| Administration | Users (create, role, seller scope, disable), audit log with filters, paging and CSV export, system health and read-only model settings | `pages/Admin.tsx` |
+| Settings | Profile, password change, saved views, theme | `pages/Settings.tsx` |
+
+How the chat works:
+
+* **Streaming over fetch.** `EventSource` cannot send a bearer token or a body, so the stream is read with `fetch` and an
+  incremental parser (`copilot/sse.ts`) that copes with chunks cut anywhere, CRLF, comments and malformed data.
+* **A pure reducer** (`copilot/state.ts`) folds the events into one turn. Every state is a value: `queued`, `running`
+  (with `retrying` and `fallback` flags), `done`, `clarify`, `refused`, `failed`, `cancelled`, `disconnected`.
+* **Stop, errors and reconnection.** Stop (or Escape in the question box) aborts the request. An HTTP refusal (429, 503) is
+  explained with the wait. If the connection drops mid-run the server keeps the run, so the page asks for the stored
+  conversation and restores the answer; otherwise it offers "Check for the answer" and "Ask again".
+* **Output handling.** Answers are rendered with `react-markdown` without any HTML plugin, so raw HTML is shown as text; links
+  are followed only for http, https and mailto (with `noopener noreferrer nofollow`); images are never loaded.
+* **Accessibility.** The conversation is a log with `aria-live="off"`; a separate polite status line announces one
+  message per change of state (not per streamed word). Focus stays in the question box while an answer streams and Escape stops it.
+  The trace is a disclosure button with `aria-expanded`; steps are native `<details>`.
+* **Roles.** The SQL of a step is removed by the API for roles other than admin and analyst, and the page hides what is not there.
+
+The model used in browser tests and demos is a **scripted stand-in** (`infra/scripts/stand_in_api.py`, `make api-stand-in`). It
+runs the real LangGraph and ADK adapters, the real tools and the real database, and replaces only the model server with a small
+script that plans and answers a few question types by keyword. Runs name the model "stand-in (scripted)". Nothing it does
+measures model quality, and the answers to English review questions are empty without the embedding model because the reviews are in
+Portuguese (the Portuguese examples work with keyword search). With a real model use `make llm-up` and `make api`.
+
+`npm run e2e` runs `e2e/console.spec.ts` against the stand-in (it skips itself against any other API). It covers asking on each
+framework, compare mode, citations, follow-ups and feedback, refusal, a lost connection, a rate limit, reopening a conversation,
+SQL visibility by role, the lab weights, user creation, role change and disabling (and that the disabled user's session ends),
+the audit log filter and export, password change closing other sessions, saved views, axe in both themes on every new page,
+no overflow at 360 and 768 px, and a five minute demo from login to logout.
+
 ## Deviations from the plan
 
 * **Photographs.** None were downloaded. The pages use illustrations authored in the repository
@@ -134,6 +173,15 @@ Choices worth knowing:
   filter bar directly below it. Review translation uses the local model and reports when it is not
   running. The leaderboard loads the top 100 sellers and sorts, filters and pages them in the browser.
   Real photographs and a Brazil geometry file were not added (see the tile map above).
+* **Phase 11.**
+  * *Golden prompts.* `data/eval/golden_questions.jsonl` is not in the repository, so the example prompts are written by hand
+    (`apps/api/marketplace_api/copilot/examples.py`) and are not scored questions. For the same reason the lab cannot show a
+    question or its expected values until that file exists, and a benchmark run cannot be started; both are explained in the page.
+  * *No live model here.* The chat was exercised with the scripted stand-in, not with the MLX model, which is not installed in this
+    environment. Latency and answer quality on a real model are not measured.
+  * *Model settings are read-only for everyone*, including administrators: they come from the environment and need a restart.
+  * *The benchmark subset* runs as a background job of the benchmark command line; it is covered with a fake runner, never against a model.
+  * *Reconnection* restores a finished run from the stored conversation; it cannot resume a run that was still streaming.
 * **Lint.** There is no ESLint configuration yet; the type check and the tests run. CI and lint
   belong to Phase 12.
 * **Server rendering.** The site is a single page application. Crawlers that run JavaScript see the

@@ -17,6 +17,8 @@ import { ThemeProvider, useTheme, type Preference } from "./theme";
 
 const Toaster = lazy(() => import("@/components/ui/toaster").then((m) => ({ default: m.Toaster })));
 const COLLAPSE_KEY = "app-nav-collapsed";
+/** Only the dashboards share the filters; the other pages start clean. */
+const CARRIES_FILTERS = new Set(["/app", "/app/revenue", "/app/customers", "/app/delivery", "/app/sellers"]);
 
 function storedCollapsed() {
   try {
@@ -37,7 +39,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
           .map((item) => (
             <li key={item.to}>
               <NavLink
-                to={{ pathname: item.to, search: item.to === "/app/reviews" ? "" : search }}
+                to={{ pathname: item.to, search: CARRIES_FILTERS.has(item.to) ? search : "" }}
                 end={item.end}
                 onClick={onNavigate}
                 title={collapsed ? item.label : item.description}
@@ -154,7 +156,7 @@ function Frame() {
         Skip to main content
       </a>
       <div className="min-h-dvh bg-background text-foreground lg:flex">
-        <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card p-3 transition-[width] lg:flex", collapsed ? "w-[4.5rem]" : "w-64")}>
+        <aside aria-label="Sidebar" className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card p-3 transition-[width] lg:flex", collapsed ? "w-[4.5rem]" : "w-64")}>
           <div className={cn("mb-4 flex h-12 items-center gap-2", collapsed ? "justify-center" : "px-2")}>
             <LogoMark />
             {collapsed ? null : <span className="text-lg font-bold tracking-tight">{site.name}</span>}

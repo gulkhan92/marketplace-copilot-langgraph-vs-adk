@@ -32,7 +32,7 @@ export const downloadCsv = (filename: string, columns: string[], rows: Record<st
   downloadBlob(new Blob([toCsv(columns, rows)], { type: "text/csv;charset=utf-8" }), filename);
 
 /** A file name safe on every system: lowercase words joined by dashes, with the date. */
-export function fileName(title: string, extension: "png" | "csv", date = new Date()): string {
+export function fileName(title: string, extension: "png" | "csv" | "md", date = new Date()): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "chart";
   return `${slug}-${date.toISOString().slice(0, 10)}.${extension}`;
 }

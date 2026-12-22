@@ -18,7 +18,7 @@ from ..deps import Principal
 from ..services import audit
 from . import store
 from .engines import CopilotEngines
-from .events import EventMapper
+from .events import SQL_ROLES, EventMapper
 from .gate import QueueFullError, QueueTimeoutError, RunGate, UserRateLimiter
 
 log = structlog.get_logger(__name__)
@@ -118,6 +118,7 @@ async def execute(
         prepared.framework,
         prepared.mode,
         state.engines.model_name,
+        allow_sql=prepared.principal.role in SQL_ROLES,
     )
     status, result, persisted, slot = "failed", None, False, False
 

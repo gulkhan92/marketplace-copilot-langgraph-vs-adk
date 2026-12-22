@@ -29,6 +29,8 @@ type Props<T> = {
   footer?: ReactNode;
   actions?: ReactNode;
   className?: string;
+  /** False when several cards can share a title on one page (a chat): the card is then a group, not a region landmark. */
+  landmark?: boolean;
   onEvents?: Record<string, (params: unknown) => void>;
 };
 
@@ -51,7 +53,7 @@ function useVisible(): [React.RefObject<HTMLDivElement | null>, boolean] {
  * and downloads (PNG of the drawn chart, CSV of the data behind it). The chart library loads when the card
  * is about to scroll into view.
  */
-export function ChartCard<T>({ title, description, query, isEmpty, emptyText = "No data for the selected filters.", build, label, csv, height = 320, headingLevel = 2, footer, actions, className, onEvents }: Props<T>) {
+export function ChartCard<T>({ title, description, query, isEmpty, emptyText = "No data for the selected filters.", build, label, csv, height = 320, headingLevel = 2, footer, actions, className, landmark = true, onEvents }: Props<T>) {
   const { mode } = useTheme();
   const [ref, near] = useVisible();
   const element = useRef<HTMLElement | null>(null);
@@ -111,7 +113,7 @@ export function ChartCard<T>({ title, description, query, isEmpty, emptyText = "
   }
 
   return (
-    <section ref={ref} aria-label={title} className={cn("rounded-xl border border-border bg-card p-4 shadow-elev-1 sm:p-5", query.isFetching && !query.isPending && "opacity-90 transition-opacity", className)} data-testid="chart-card">
+    <section ref={ref} role={landmark ? undefined : "group"} aria-label={title} className={cn("rounded-xl border border-border bg-card p-4 shadow-elev-1 sm:p-5", query.isFetching && !query.isPending && "opacity-90 transition-opacity", className)} data-testid="chart-card">
       <header className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <Heading className="text-h4">{title}</Heading>

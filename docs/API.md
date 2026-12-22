@@ -43,6 +43,13 @@ never send two refresh requests with the same cookie at the same time.
 | `GET /analytics/forecast` | `analytics:read` | Monthly ETS forecast with 80 and 95 percent intervals |
 | `GET /reviews/search` | `reviews:search` | Hybrid full text and vector search with highlights |
 | `GET /reviews/topics`, `/reviews/sentiment-trend` | `analytics:read` | Topic sizes and sentiment over time |
+| `PATCH /me/profile` | any signed-in role | Change the display name (nothing else) |
+| `POST /auth/password` | any signed-in role | Change the password with the current one; closes the sessions on other devices and keeps the current one; wrong password 403, audited. Under `/auth` because the refresh cookie is scoped to that path |
+| `GET /copilot/examples` | `copilot:use` | Example prompts for the caller's role (hand written, not the golden set) |
+| `GET /lab/status`, `GET /lab/runs`, `GET /lab/runs/{id}`, `GET /lab/runs/{id}/failures` | `lab:use` | Stored benchmark runs, accuracy by category, latency, and failing runs with checks, trace and (when the golden set exists) question and expected values |
+| `POST /lab/runs`, `GET /lab/jobs/{id}` | admin / `lab:use` | Start a small benchmark run as a background job (409 without the golden set or while one runs, 503 without the model server); follow its output |
+| `GET /admin/audit-log` (filters: `action` repeated, `actor_id`, `date_from`, `date_to`, `before_id`) and `GET /admin/audit-log.csv` | `audit:read` | Audit log viewer and an audited, formula-safe CSV export |
+| `GET /admin/system` | `audit:read` | Health of the database, model server and embedding model, and the read-only model and retrieval settings |
 | `GET /reviews/score-distribution` | `analytics:read` | Written reviews per star rating for the filters |
 | `POST /reviews/{review_id}/translate` | `reviews:search` | Machine translation of one review with the local model, always labeled `machine_translated`. 404 outside the caller scope, 503 when the model is down, per user rate limit (`TRANSLATE_RATE_PER_MINUTE`) |
 | `GET/POST /me/saved-views`, `DELETE /me/saved-views/{id}` | `analytics:read` | Named dashboard filters of the caller (`app.saved_views`). Keys are validated, at most 50 per user, another user's view answers 404 |

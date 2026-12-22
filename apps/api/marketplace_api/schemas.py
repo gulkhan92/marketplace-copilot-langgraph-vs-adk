@@ -164,6 +164,7 @@ class AuditEntry(BaseModel):
     audit_id: int
     ts: datetime
     actor_id: uuid.UUID | None
+    actor_email: str | None = None
     action: str
     resource: str | None
     detail: dict[str, Any]

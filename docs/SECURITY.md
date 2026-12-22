@@ -172,6 +172,20 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 * The theme and the navigation state are the only things kept in `localStorage`. The access token is
   never stored.
 
+## Console screens (copilot, lab, administration, settings)
+
+* **Generated SQL** is removed from trace details and stored steps by the API for every role except admin and analyst, so a
+  seller cannot read the shape of the warehouse; the page only hides what is not sent.
+* **Answers are rendered as text.** No HTML plugin is used for markdown, links are limited to http, https and mailto, images are not loaded.
+* **Password change** needs the current password, closes the other sessions (refresh token families) and is audited, including failures.
+  A disabled account loses its sessions at once.
+* **Administration** endpoints need `users:manage` or `audit:read` (admin only). The audit export is itself audited and neutralizes
+  spreadsheet formulas. An administrator cannot change their own role or disable themselves.
+* **Benchmark runs** are admin only, one at a time, bounded (at most 50 questions, three repetitions), audited, and run as a subprocess of the
+  benchmark command with a fixed argument list (no request text reaches a shell).
+* **Model settings** are shown read-only and contain no secrets (the API key and passwords are never returned).
+* The stand-in model server for demos is not a security boundary change: it runs the same adapters, guards and read-only database roles.
+
 ## Reporting a vulnerability
 
 Open a private security advisory on the repository or contact the maintainers. Do not include

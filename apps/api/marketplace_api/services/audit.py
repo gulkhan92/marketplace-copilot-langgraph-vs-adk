@@ -22,6 +22,9 @@ USER_UPDATE = "user_update"
 DATA_EXPORT = "data_export"
 COPILOT_RUN = "copilot_run"
 ADMIN_ACTION = "admin_action"
+PASSWORD_CHANGE = "password_change"  # noqa: S105
+PASSWORD_CHANGE_FAILED = "password_change_failed"  # noqa: S105
+BENCHMARK_START = "benchmark_start"
 
 
 async def record(

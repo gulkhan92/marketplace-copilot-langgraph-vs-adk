@@ -72,7 +72,8 @@ export function baseOption(t: Tokens) {
     color: t.palette,
     backgroundColor: "transparent",
     textStyle: { fontFamily: FONT, color: t.text },
-    aria: { enabled: true, decal: { show: true } },
+    // The wrapper around the chart carries the accessible name; the library's generated label is off so the two never clash.
+    aria: { enabled: true, label: { enabled: false }, decal: { show: true } },
     animation: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     animationDuration: 400,
     grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
@@ -128,3 +129,6 @@ export function timeAxis(t: Tokens, labels: string[], extra: object = {}) {
 
 /** Reads the active mode from the document, for code outside the React tree (tests, exports). */
 export const currentMode = (): Mode => (document.documentElement.classList.contains("dark") ? "dark" : "light");
+
+/** The base option with pattern fills switched on or off (see the chart standard in docs/FRONTEND.md). */
+export const baseOptionWith = (t: Tokens, decal = false) => ({ ...baseOption(t), aria: { enabled: true, label: { enabled: false }, decal: { show: decal } } });

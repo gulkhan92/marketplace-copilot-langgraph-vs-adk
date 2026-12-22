@@ -11,7 +11,8 @@ from fastapi.responses import StreamingResponse
 
 from ..copilot import store
 from ..copilot.engines import UnknownFrameworkError
-from ..copilot.events import encode_sse, plan_out, trace_out
+from ..copilot.events import SQL_ROLES, encode_sse, plan_out, redact_sql, trace_out
+from ..copilot.examples import ExampleList, for_role
 from ..copilot.models import (
     FRAMEWORKS,
     AnswerOut,
@@ -81,6 +82,16 @@ def admit(state: CopilotState, principal: Principal, frameworks: list[str]) -> N
 
 def not_found() -> ProblemError:
     return ProblemError(404, "not-found", "Not found", "No such conversation or run.")
+
+
+@router.get(
+    "/examples",
+    response_model=ExampleList,
+    summary="Example prompts for the caller's role",
+    responses=problem_responses(401, 403),
+)
+async def examples(principal: User) -> ExampleList:
+    return ExampleList(examples=for_role(principal.role))
 
 
 @router.post(
@@ -242,6 +253,7 @@ async def run_detail(run_id: uuid.UUID, principal: User, db: Db) -> RunOut:
             )
         except store.NotFoundError:
             raise not_found() from None
+    show_sql = principal.role in SQL_ROLES
     return RunOut(
         run_id=row["run_id"],
         conversation_id=row["conversation_id"],
@@ -253,7 +265,9 @@ async def run_detail(run_id: uuid.UUID, principal: User, db: Db) -> RunOut:
         metrics=row["metrics"],
         started_at=row["started_at"],
         finished_at=row["finished_at"],
-        steps=[StepOut(**s) for s in row["steps"]],
+        steps=[
+            StepOut(**{**s, "payload": redact_sql(s["payload"], show_sql)}) for s in row["steps"]
+        ],
     )
 
 

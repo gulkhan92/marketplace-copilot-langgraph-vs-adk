@@ -36,6 +36,17 @@ from .models import (
 )
 
 SUMMARY_CHARS = 200
+# Generated SQL shows the shape of the warehouse, so only roles that work with the data see it.
+SQL_ROLES = frozenset({"admin", "analyst"})
+SQL_KEYS = ("sql", "statement", "query_sql", "generated_sql")
+
+
+def redact_sql(detail: dict[str, Any], allowed: bool) -> dict[str, Any]:
+    """The detail of a trace event without its SQL text, unless the role may see it."""
+    if allowed:
+        return detail
+    return {k: ("[hidden for your role]" if k in SQL_KEYS else v) for k, v in detail.items()}
+
 
 Out = tuple[str, BaseModel]
 
@@ -46,8 +57,8 @@ def chunks(text: str) -> Iterator[str]:
     yield from re.findall(r"\s*\S+\s*|\s+", text)
 
 
-def trace_out(event: TraceEvent) -> TraceOut:
-    detail = dict(event.detail)
+def trace_out(event: TraceEvent, allow_sql: bool = True) -> TraceOut:
+    detail = redact_sql(dict(event.detail), allow_sql)
     node = detail.pop("node", None)
     return TraceOut(
         seq=event.seq,
@@ -87,8 +98,15 @@ class EventMapper:
     """Stateful per run: knows the run identity and whether the plan was sent."""
 
     def __init__(
-        self, run_id: uuid.UUID, conversation_id: uuid.UUID, framework: str, mode: str, model: str
+        self,
+        run_id: uuid.UUID,
+        conversation_id: uuid.UUID,
+        framework: str,
+        mode: str,
+        model: str,
+        allow_sql: bool = True,
     ):
+        self.allow_sql = allow_sql
         self.run_id, self.conversation_id = run_id, conversation_id
         self.framework, self.mode, self.model = framework, mode, model
         self.plan_sent = False
@@ -137,7 +155,7 @@ class EventMapper:
                     "plan",
                     plan_out(traced, "router" if traced.name == "router_decision" else "llm"),
                 )
-            yield "trace", trace_out(traced)
+            yield "trace", trace_out(traced, self.allow_sql)
         elif kind == "interrupt":
             yield "needs_input", NeedsInput(payload=dict(event.get("payload") or {}))
 

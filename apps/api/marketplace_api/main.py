@@ -10,7 +10,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
-from . import __version__
+from . import __version__, startup
 from .analytics.cache import ResponseCache
 from .analytics.engine import MetricEngine
 from .analytics.reviews import EmbeddingService
@@ -24,6 +24,8 @@ from .errors import install_error_handlers
 from .lab.jobs import JobRegistry
 from .logging_setup import configure_logging
 from .middleware import BodySizeLimitMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
+from .observability import router as metrics_router
+from .observability import setup_tracing
 from .rate_limit import (
     configure_contact_limit,
     configure_login_limit,
@@ -82,9 +84,11 @@ DESCRIPTION = (
 def create_app(settings: Settings | None = None, engines: CopilotEngines | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, json_output=settings.is_production)
+    setup_tracing(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        await startup.enforce(app)
         yield
         await app.state.copilot.engines.aclose()
         await app.state.db.dispose()
@@ -104,6 +108,10 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
         settings.database_url(),
         settings.db_pool_size,
         settings.database_url("app_full") if settings.app_full_password else None,
+        statement_timeout_ms=settings.db_statement_timeout_ms,
+        pool_timeout=settings.db_pool_timeout_seconds,
+        connect_timeout=settings.db_connect_timeout_seconds,
+        slow_query_ms=settings.slow_query_ms,
     )
     app.state.throttle = LoginThrottle(
         settings.login_free_attempts,
@@ -145,6 +153,7 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
     v1.include_router(exports.router)
     v1.include_router(admin.router)
     app.include_router(v1)
+    app.include_router(metrics_router)
 
     # Added last runs first: security headers, request context, CORS, rate limit, body limit.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
@@ -154,8 +163,14 @@ def create_app(settings: Settings | None = None, engines: CopilotEngines | None 
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-CSRF-Protection", "X-Request-ID"],
-        expose_headers=["X-Request-ID", "Retry-After"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-CSRF-Protection",
+            "X-Request-ID",
+            "traceparent",
+        ],
+        expose_headers=["X-Request-ID", "X-Trace-ID", "Retry-After"],
         max_age=600,
     )
     app.add_middleware(RequestContextMiddleware)

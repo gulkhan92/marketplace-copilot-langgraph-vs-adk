@@ -68,6 +68,20 @@ class Settings(BaseSettings):
     trust_forwarded_for: bool = False
     log_level: str = "INFO"
 
+    # Timeouts. Every outbound wait has a bound: the database, the model probe and the pool.
+    db_statement_timeout_ms: int = Field(default=30_000, ge=100)
+    db_pool_timeout_seconds: float = Field(default=10.0, gt=0)
+    db_connect_timeout_seconds: float = Field(default=5.0, gt=0)
+    slow_query_ms: int = Field(default=500, ge=1)
+    llm_probe_timeout_seconds: float = Field(default=2.0, gt=0)
+    llm_probe_ttl_seconds: float = Field(default=10.0, ge=0)
+
+    # Observability. Metrics and trace export are off until configured.
+    metrics_enabled: bool = False
+    metrics_token: str = ""
+    otel_exporter_otlp_endpoint: str = ""
+    otel_service_name: str = "marketplace-copilot-api"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
@@ -90,6 +104,8 @@ class Settings(BaseSettings):
             raise ValueError("AUDIT_HASH_KEY must contain at least 32 characters")
         if self.app_env == "production" and not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true when APP_ENV=production")
+        if self.app_env == "production" and self.metrics_enabled and len(self.metrics_token) < 16:
+            raise ValueError("METRICS_TOKEN must contain at least 16 characters in production")
         return self
 
     @property

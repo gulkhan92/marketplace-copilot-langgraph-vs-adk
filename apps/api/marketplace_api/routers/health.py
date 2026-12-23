@@ -25,7 +25,9 @@ async def live() -> HealthStatus:
     responses=problem_responses(503),
 )
 async def ready(request: Request, db: Database = Depends(get_database)):  # noqa: ANN201
-    """Returns 200 when the database accepts connections and the schema is migrated."""
+    """Returns 200 when the database accepts connections and the schema is migrated. The `llm`
+    check (`up`, `down` or `unchecked`) is informational: a model server that is down leaves
+    the API ready, because dashboards and reports do not need it."""
     try:
         async with db.sessionmaker() as session:
             await session.execute(text("SELECT 1"))
@@ -38,6 +40,13 @@ async def ready(request: Request, db: Database = Depends(get_database)):  # noqa
         return problem_response(
             request, 503, "not-ready", "Service not ready", "The database schema is not migrated."
         )
+    # The model server is reported but never decides readiness: dashboards work without it.
+    settings = request.app.state.settings
+    llm = await request.app.state.copilot.engines.health(
+        settings.llm_probe_timeout_seconds, settings.llm_probe_ttl_seconds
+    )
     return HealthStatus(
-        status="ok", version=__version__, checks={"database": "ok", "schema": "migrated"}
+        status="ok",
+        version=__version__,
+        checks={"database": "ok", "schema": "migrated", "llm": llm.status},
     )

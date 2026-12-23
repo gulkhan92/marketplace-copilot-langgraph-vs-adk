@@ -65,7 +65,12 @@ export function ChartCard<T>({ title, description, query, isEmpty, emptyText = "
   const empty = data !== undefined && isEmpty?.(data);
 
   const png = async () => {
-    const svg = element.current?.querySelector("svg");
+    // The chart module loads on demand, so a quick click can come before the drawing exists.
+    let svg = element.current?.querySelector("svg");
+    for (let waited = 0; !svg && waited < 5_000; waited += 100) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      svg = element.current?.querySelector("svg");
+    }
     if (!svg) return toast.error("The chart is not ready yet.");
     try {
       downloadBlob(await svgToPng(svg as SVGSVGElement, tokensFor(mode).surface), fileName(title, "png"));

@@ -1,0 +1,94 @@
+# Optional self-hosted Langfuse (traces of agent runs). Not part of the default stack.
+#
+#   docker compose -f infra/docker-compose.langfuse.yml --env-file .env up -d --wait
+#
+# Adapted from the self-hosting compose file of the Langfuse project (version 3). Compare it
+# with the upstream file before use, because image tags and variables change between releases.
+# This file was written from the documentation and was not started on the machine that
+# produced the repository (no container runtime was available there). See docs/OBSERVABILITY.md.
+#
+# Every secret comes from the environment; there are no defaults. Generate them with
+# `openssl rand -hex 32` and put them in .env (never in this file):
+#   LANGFUSE_NEXTAUTH_SECRET, LANGFUSE_SALT, LANGFUSE_ENCRYPTION_KEY (64 hex characters),
+#   LANGFUSE_DB_PASSWORD, LANGFUSE_CLICKHOUSE_PASSWORD, LANGFUSE_MINIO_PASSWORD,
+#   LANGFUSE_REDIS_PASSWORD
+name: marketplace-langfuse
+
+x-langfuse-env: &langfuse-env
+  DATABASE_URL: postgresql://langfuse:${LANGFUSE_DB_PASSWORD:?set in .env}@langfuse-db:5432/langfuse
+  SALT: ${LANGFUSE_SALT:?set in .env}
+  ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY:?set in .env}
+  TELEMETRY_ENABLED: "false"
+  CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
+  CLICKHOUSE_URL: http://langfuse-clickhouse:8123
+  CLICKHOUSE_USER: langfuse
+  CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?set in .env}
+  CLICKHOUSE_CLUSTER_ENABLED: "false"
+  LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: langfuse
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_PASSWORD:?set in .env}
+  LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+  LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+  REDIS_HOST: langfuse-redis
+  REDIS_PORT: "6379"
+  REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD:?set in .env}
+
+services:
+  langfuse-web:
+    image: docker.io/langfuse/langfuse:3
+    depends_on: [langfuse-db, langfuse-clickhouse, langfuse-minio, langfuse-redis]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      <<: *langfuse-env
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET:?set in .env}
+
+  langfuse-worker:
+    image: docker.io/langfuse/langfuse-worker:3
+    depends_on: [langfuse-db, langfuse-clickhouse, langfuse-minio, langfuse-redis]
+    environment: *langfuse-env
+
+  langfuse-db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: ${LANGFUSE_DB_PASSWORD:?set in .env}
+      POSTGRES_DB: langfuse
+    volumes:
+      - langfuse-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse -d langfuse"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  langfuse-clickhouse:
+    image: docker.io/clickhouse/clickhouse-server
+    user: "101:101"
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${LANGFUSE_CLICKHOUSE_PASSWORD:?set in .env}
+    volumes:
+      - langfuse-clickhouse:/var/lib/clickhouse
+
+  langfuse-minio:
+    image: cgr.dev/chainguard/minio
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
+    environment:
+      MINIO_ROOT_USER: langfuse
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_PASSWORD:?set in .env}
+    volumes:
+      - langfuse-minio:/data
+
+  langfuse-redis:
+    image: docker.io/redis:7
+    command: ["redis-server", "--requirepass", "${LANGFUSE_REDIS_PASSWORD:?set in .env}", "--maxmemory-policy", "noeviction"]
+
+volumes:
+  langfuse-db:
+  langfuse-clickhouse:
+  langfuse-minio:

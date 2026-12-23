@@ -25,6 +25,13 @@ dependencies = [
     "numpy>=1.26",
 ]
 
+[project.optional-dependencies]
+# Trace export over OTLP/HTTP (docs/OBSERVABILITY.md). Without it the spans are no-ops.
+tracing = [
+    "opentelemetry-sdk>=1.30",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
+]
+
 [tool.uv.sources]
 agent-core = { workspace = true }
 agents-langgraph = { workspace = true }

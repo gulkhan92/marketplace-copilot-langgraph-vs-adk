@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TEST_POSTGRES_PORT: "5434"
+
+jobs:
+  style:
+    name: Style and repository rules
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-packages
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: python3 infra/scripts/check_no_emdash.py
+
+  backend:
+    name: Backend tests and coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: ./infra/scripts/gen_env.sh
+      - run: uv sync --all-packages
+      - name: Start the test database
+        run: docker compose --env-file .env -f infra/docker-compose.yml --profile test up -d --wait postgres-test
+      - name: Tests with the coverage gates
+        run: make coverage
+      - name: Migrations apply twice and step back
+        run: uv run pytest tests/test_migrations.py -q
+
+  frontend:
+    name: Frontend checks, coverage and bundle budget
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run coverage
+      - run: npm run build
+      - run: npm run budget
+
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-24.04
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: ./infra/scripts/gen_env.sh
+      - run: uv sync --all-packages
+      - run: docker compose --env-file .env -f infra/docker-compose.yml up -d --wait postgres
+      - run: make db-migrate
+      - run: make db-seed
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: Start the API with the scripted model
+        run: |
+          COOKIE_SECURE=false LOGIN_RATE_LIMIT=1000/minute COPILOT_RATE_PER_MINUTE=1000 \
+          CORS_ORIGINS=http://localhost:4173 API_PORT=8000 make api-stand-in &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/v1/health/live && break; sleep 2; done
+      - run: npm run build && npm run e2e
+        working-directory: apps/web
+
+  security:
+    name: Security scans
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-packages
+      - name: Static analysis (bandit)
+        run: uv run --with bandit bandit -r apps/api/marketplace_api packages/*/src -ll -b .bandit-baseline.json
+      - name: Python dependencies (pip-audit)
+        run: |
+          uv export --all-packages --no-hashes --no-emit-workspace > requirements-audit.txt
+          uv run --with pip-audit pip-audit -r requirements-audit.txt --no-deps
+      - name: JavaScript dependencies
+        run: npm audit --omit=dev --audit-level=moderate
+        working-directory: apps/web
+      - name: Secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Known vulnerabilities in lock files (osv-scanner)
+        uses: google/osv-scanner-action/osv-scanner-action@v2.0.0
+        with:
+          scan-args: |-
+            --lockfile=apps/web/package-lock.json

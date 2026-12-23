@@ -26,6 +26,7 @@ from .forecast import ForecastError, forecast_monthly
 from .guards import BLOCKED_COLUMNS, SQLGuardError, guard_sql, scrub
 from .schemas import COPILOT_ROLES, Citation, Fact, RunContext
 from .semantic import MetricQuerySpec, SemanticError, SemanticLayer
+from .telemetry import traced_tool
 
 RRF_K = 60
 CANDIDATES = 50
@@ -142,6 +143,7 @@ class MetricCatalogEntry(BaseModel):
     dimensions: list[str]
 
 
+@traced_tool("list_metrics")
 def list_metrics(ctx: RunContext, env: ToolEnv | None = None) -> list[MetricCatalogEntry]:
     """Lists every metric with its meaning and the dimensions it can be broken down by."""
     env = env or default_env()
@@ -168,6 +170,7 @@ def list_metrics(ctx: RunContext, env: ToolEnv | None = None) -> list[MetricCata
     return entries
 
 
+@traced_tool("run_metric_query")
 def run_metric_query(
     ctx: RunContext, spec: MetricQuerySpec | dict[str, Any], env: ToolEnv | None = None
 ) -> QueryResult:
@@ -196,6 +199,7 @@ def check_sql(sql: str, env: ToolEnv | None = None) -> str:
         raise ToolError(f"SQL rejected: {exc}") from exc
 
 
+@traced_tool("run_guarded_sql")
 def run_guarded_sql(ctx: RunContext, sql: str, env: ToolEnv | None = None) -> QueryResult:
     """Fallback path. Runs one SELECT over the analytics views after the SQL guard: single
     statement, relation and function allowlists, no identifier columns, forced LIMIT."""
@@ -263,6 +267,7 @@ class ReviewSearchOutput(BaseModel):
     total_candidates: int
 
 
+@traced_tool("search_reviews")
 def search_reviews(
     ctx: RunContext,
     query: str,
@@ -340,6 +345,7 @@ class TopicSummary(BaseModel):
     negative_share: float | None
 
 
+@traced_tool("get_review_topics")
 def get_review_topics(
     ctx: RunContext,
     filters: ReviewFilters | dict[str, Any] | None = None,
@@ -389,6 +395,7 @@ class ReviewStats(BaseModel):
     negative_share: float | None
 
 
+@traced_tool("get_review_stats")
 def get_review_stats(
     ctx: RunContext,
     filters: ReviewFilters | dict[str, Any] | None = None,
@@ -446,6 +453,7 @@ def month_end(value: date) -> date:
     return date.fromordinal(first_next.toordinal() - 1)
 
 
+@traced_tool("forecast_revenue")
 def forecast_revenue(
     ctx: RunContext,
     metric: Literal["gmv", "net_revenue", "orders"] = "gmv",

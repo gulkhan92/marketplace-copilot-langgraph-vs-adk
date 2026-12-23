@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 import uuid
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -10,6 +11,7 @@ from dataclasses import dataclass, field
 import structlog
 from agent_core.pipeline import RunResult
 from agent_core.schemas import RunContext
+from agent_core.telemetry import registry, span
 from pydantic import BaseModel
 
 from ..config import Settings
@@ -121,6 +123,7 @@ async def execute(
         allow_sql=prepared.principal.role in SQL_ROLES,
     )
     status, result, persisted, slot = "failed", None, False, False
+    started = time.perf_counter()
 
     async def persist() -> None:
         trace = result.trace if result is not None else mapper.trace
@@ -200,18 +203,22 @@ async def execute(
             await store.set_status(session, prepared.run_id, "running")
         engine = await state.engines.get(prepared.framework)
         try:
-            async with asyncio.timeout(settings.copilot_run_timeout_seconds):
-                async for event in engine.astream(
-                    prepared.message,
-                    run_context(prepared.principal),
-                    thread_id=str(prepared.conversation_id),
-                    mode=prepared.mode,
-                ):
-                    if event["type"] == "final":
-                        result = event["result"]
-                        continue
-                    for out in mapper.map(event):
-                        yield out
+            with span(
+                "copilot.run",
+                **{"copilot.framework": prepared.framework, "copilot.mode": prepared.mode},
+            ):
+                async with asyncio.timeout(settings.copilot_run_timeout_seconds):
+                    async for event in engine.astream(
+                        prepared.message,
+                        run_context(prepared.principal),
+                        thread_id=str(prepared.conversation_id),
+                        mode=prepared.mode,
+                    ):
+                        if event["type"] == "final":
+                            result = event["result"]
+                            continue
+                        for out in mapper.map(event):
+                            yield out
         except TimeoutError:
             status = "timeout"
             yield mapper.error("run_timeout", "The run took too long and was stopped.")
@@ -234,6 +241,22 @@ async def execute(
         if slot:
             state.gate.release()
         await persist_once()
+        elapsed = time.perf_counter() - started
+        registry.inc(
+            "copilot_runs_total",
+            framework=prepared.framework,
+            mode=prepared.mode,
+            status=status,
+        )
+        registry.observe("copilot_run_seconds", elapsed, framework=prepared.framework)
+        log.info(
+            "copilot_run",
+            run_id=str(prepared.run_id),
+            framework=prepared.framework,
+            mode=prepared.mode,
+            status=status,
+            duration_ms=round(elapsed * 1000, 1),
+        )
 
 
 async def collect(stream: AsyncIterator[Out]) -> Outcome:

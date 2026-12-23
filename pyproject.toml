@@ -48,3 +48,16 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["ignore::DeprecationWarning:slowapi.*"]
 markers = ["db: requires a running PostgreSQL warehouse"]
+
+[tool.coverage.run]
+# The gate of the plan (Phase 12): the services of the API and the agent core.
+source = ["marketplace_api.services", "agent_core"]
+branch = true
+# smoke.py needs a live model server and is run by hand (make llm-smoke).
+omit = ["*/agent_core/smoke.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = false
+skip_empty = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\.$"]

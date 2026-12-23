@@ -8,10 +8,12 @@ import time
 import uuid
 
 import structlog
+from agent_core.telemetry import registry, span, trace_id_var
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .errors import PROBLEM_CONTENT_TYPE, PROBLEM_TYPE_PREFIX
+from .observability import parse_traceparent
 
 log = structlog.get_logger("access")
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
@@ -60,9 +62,22 @@ async def _send_problem(
     await send({"type": "http.response.body", "body": body})
 
 
+def route_template(scope: Scope) -> str:
+    """The matched route with its parameters named, for metric labels: `/reviews/{review_id}`
+    instead of `/reviews/12`, so the label set stays small. Requests that match no route share
+    one label. The router mounts the version prefix itself, so the template is built from the
+    request path and the matched parameters."""
+    if scope.get("route") is None:
+        return "unmatched"
+    values = {str(v): k for k, v in (scope.get("path_params") or {}).items()}
+    segments = scope["path"].split("/")
+    return "/".join("{" + values[seg] + "}" if seg in values else seg for seg in segments)
+
+
 class RequestContextMiddleware:
-    """Assigns a request id, binds it to the log context and writes one access record.
-    Only the method, path (no query string), status and duration are logged."""
+    """Assigns a request id and a trace id, binds both to the log context, opens one span and
+    writes one access record. Only the method, path (no query string), status and duration are
+    logged. A valid W3C `traceparent` header sets the trace id, so a caller's trace continues."""
 
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -71,11 +86,14 @@ class RequestContextMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        incoming = Headers(scope=scope).get("x-request-id", "")
+        headers = Headers(scope=scope)
+        incoming = headers.get("x-request-id", "")
         request_id = incoming if _REQUEST_ID.match(incoming) else str(uuid.uuid4())
-        scope.setdefault("state", {})["request_id"] = request_id
+        trace_id = parse_traceparent(headers.get("traceparent", "")) or uuid.uuid4().hex
+        scope.setdefault("state", {}).update(request_id=request_id, trace_id=trace_id)
         structlog.contextvars.clear_contextvars()
-        structlog.contextvars.bind_contextvars(request_id=request_id)
+        structlog.contextvars.bind_contextvars(request_id=request_id, trace_id=trace_id)
+        token = trace_id_var.set(trace_id)
         started = time.perf_counter()
         status = 500
         response_started = False
@@ -85,33 +103,50 @@ class RequestContextMiddleware:
             if message["type"] == "http.response.start":
                 status = message["status"]
                 response_started = True
-                MutableHeaders(scope=message)["X-Request-ID"] = request_id
+                out = MutableHeaders(scope=message)
+                out["X-Request-ID"] = request_id
+                out["X-Trace-ID"] = trace_id
             await send(message)
 
-        try:
-            await self.app(scope, receive, send_wrapper)
-        except Exception as exc:
-            log.error("unhandled_exception", error_type=type(exc).__name__, exc_info=exc)
-            if not response_started:
-                status = 500
-                await _send_problem(
-                    send_wrapper,
-                    500,
-                    "internal-error",
-                    "Internal server error",
-                    "An unexpected error occurred. Quote the request id when reporting it.",
-                    scope["path"],
-                    request_id,
+        with span(
+            "http.request", **{"http.method": scope["method"], "request.id": request_id}
+        ) as current:
+            try:
+                await self.app(scope, receive, send_wrapper)
+            except Exception as exc:
+                log.error("unhandled_exception", error_type=type(exc).__name__, exc_info=exc)
+                if not response_started:
+                    status = 500
+                    await _send_problem(
+                        send_wrapper,
+                        500,
+                        "internal-error",
+                        "Internal server error",
+                        "An unexpected error occurred. Quote the request id when reporting it.",
+                        scope["path"],
+                        request_id,
+                    )
+            finally:
+                elapsed = time.perf_counter() - started
+                route = route_template(scope)
+                if current is not None:
+                    current.set_attribute("http.route", route)
+                    current.set_attribute("http.status_code", status)
+                registry.inc(
+                    "http_requests_total", method=scope["method"], route=route, status=str(status)
                 )
-        finally:
-            log.info(
-                "request",
-                method=scope["method"],
-                path=scope["path"],
-                status=status,
-                duration_ms=round((time.perf_counter() - started) * 1000, 1),
-            )
-            structlog.contextvars.clear_contextvars()
+                registry.observe(
+                    "http_request_seconds", elapsed, method=scope["method"], route=route
+                )
+                log.info(
+                    "request",
+                    method=scope["method"],
+                    path=scope["path"],
+                    status=status,
+                    duration_ms=round(elapsed * 1000, 1),
+                )
+                trace_id_var.reset(token)
+                structlog.contextvars.clear_contextvars()
 
 
 class SecurityHeadersMiddleware:

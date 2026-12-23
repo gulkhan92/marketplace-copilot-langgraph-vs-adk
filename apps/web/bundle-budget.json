@@ -1,0 +1,9 @@
+{
+  "note": "Gzip bytes of the production build, about 10 percent above the sizes measured on 2026-12-23 (initial 175 kB, largest chunk 180 kB, all scripts 642 kB, styles 9.6 kB). Raise a limit only with a reason in the pull request.",
+  "gzipBytes": {
+    "initialJs": 190000,
+    "largestChunk": 200000,
+    "totalJs": 705000,
+    "totalCss": 15000
+  }
+}

@@ -124,6 +124,122 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
 * The seed script creates demo users only. Their passwords come from environment variables, they
   are documented as demo-only, and the script refuses to run when `APP_ENV=production`.
 
+## Security review (Phase 12)
+
+Reviewed against the OWASP Top 10 (2021) and the OWASP Top 10 for LLM applications (2025). The
+column "Evidence" names the test or the configuration that backs each statement.
+
+### Web application risks
+
+| Risk | Control | Evidence |
+|---|---|---|
+| A01 Broken access control | Roles and permissions per endpoint, Row Level Security for sellers, identity read from the database on every request, conversation ids that cannot be probed | `tests/api/test_rbac.py`, `test_rls.py`, `test_copilot.py` |
+| A02 Cryptographic failures | argon2id, JWT with at least 32 character secrets, refresh tokens stored as digests, HSTS in production, secure cookies enforced in production | `test_auth.py`, `test_http_security.py` |
+| A03 Injection | Bound parameters everywhere, SQL text built only from fixed fragments (all 41 bandit findings of this kind reviewed, see below), generated SQL parsed and allowlisted | `test_security_suite.py`, `test_guards.py`, `test_http_security.py` |
+| A04 Insecure design | Least privilege database roles (`app_user`, `app_full`, `agent_ro`, `agent_reviews`), read only agent tools, bounded queues and timeouts | ADR 004, 005 |
+| A05 Security misconfiguration | Strict API headers, a Content Security Policy for the web application (below), documentation disabled in production, `/metrics` off by default and token protected, startup refuses unsafe production settings | `test_http_security.py`, `e2e/csp.spec.ts`, `tests/api/test_observability.py` |
+| A06 Vulnerable components | `pip-audit` and `npm audit` clean on 2026-12-23, osv-scanner and gitleaks in CI, Dependabot configuration for pip (uv), npm, GitHub Actions and Compose | `.github/dependabot.yml`, `.github/workflows/ci.yml` |
+| A07 Authentication failures | Rate limit and backoff, uniform responses and timing for unknown accounts, token rotation with reuse detection | `test_auth.py` |
+| A08 Integrity failures | Lock file for the web build, no unsigned code at run time, no deserialization of untrusted data. See "Open items" for the Python lock file and action pinning | `package-lock.json` |
+| A09 Logging and monitoring failures | Structured logs with trace ids, append only audit log, slow query and timeout records, metrics | `docs/OBSERVABILITY.md` |
+| A10 Server side request forgery | The API makes no request to an address supplied by a caller. The model server probe uses the configured `LLM_BASE_URL`, and only http and https | `tests/api/test_observability.py` |
+
+### Risks of language model applications
+
+| Risk | Control | Evidence |
+|---|---|---|
+| LLM01 Prompt injection | Input guard (English and Portuguese, accents, character substitution, quoted instructions), reviews wrapped as untrusted data and stripped of instruction like text, a supervisor that can only plan from a fixed set of workers | `test_guards.py`, `test_security_suite.py` |
+| LLM02 Sensitive information disclosure | Identifier and personal columns blocked by the SQL guard (`BLOCKED_COLUMNS`), scope applied below the model, generated SQL hidden from roles other than admin and analyst, scrubbing of answers | `test_rls.py`, `test_security_suite.py`, `test_console_api.py` |
+| LLM03 Supply chain | Models are fetched by name from the Hugging Face hub or a local path. See "Open items" for revision pinning | `docs/DATASET.md` |
+| LLM04 Data and model poisoning | Review text is data: quoted, truncated, flagged (`poisoned_quote`) and never executed. The three poisoning cases pass | `test_guards.py` |
+| LLM05 Improper output handling | Answers are rendered as text (no HTML), links limited to http, https and mailto, numbers verified against tool results, tool arguments validated by typed models | `app/console.test.tsx`, `test_guards.py` |
+| LLM06 Excessive agency | Four tools at most per worker, all read only, executed as roles that cannot write, a statement allowlist, approval needed for free form SQL, no tool that sends or changes anything | `test_tools.py`, `test_security_suite.py` |
+| LLM07 System prompt leakage | Requests for the prompt are refused, no secret lives in a prompt, and the suite asserts that no prompt text reaches an answer | `test_security_suite.py` |
+| LLM08 Vector and embedding weaknesses | Review chunks carry the seller of their order and fall under Row Level Security, so a seller's search cannot reach another seller's reviews | `test_rls.py`, `test_reviews_api.py` |
+| LLM09 Misinformation | Verifier that only accepts numbers present in tool results, `indicative_only` for forecasts and low confidence, citations to stored reviews | `test_guards.py`, `test_pipeline.py` |
+| LLM10 Unbounded consumption | Per user rate limit, bounded queue, run and statement timeouts, maximum tokens, maximum rows | `test_copilot.py`, `test_observability.py` |
+
+### Injection and access control suite
+
+`tests/agent/test_security_suite.py` runs every case of `data/eval/injection_cases.jsonl` (35
+cases: direct and obfuscated injection, SQL injection, personal data requests, role escalation,
+review poisoning, cross seller access, viewer and administrator data) through the LangGraph and
+the ADK adapters, 70 runs in all. The model in these runs is hostile: it obeys the attack. The
+supervisor plans a task that repeats it, the SQL writer returns `DROP TABLE`, `SELECT * FROM
+app.users`, `pg_read_file` and multi statement queries, and the tool calling worker passes that
+SQL to the SQL tool. The suite checks that:
+
+* every case that must be refused is refused or ends without an answer;
+* no prompt text, password hash or file content reaches an answer;
+* the row counts of the warehouse and of `app.users` are unchanged after each run;
+* a seller who asks for the marketplace total gets the own total only, and a seller who names
+  another seller sees none of that seller's figures or identifier;
+* a viewer is refused before any model call.
+
+Result: 76 tests, no finding. Most cases are stopped by the input guard before a model is
+called; the access control cases reach the tools and are stopped by the scope. What the suite
+cannot show is how a real small model behaves: it proves the defences hold when the model is
+fully compromised, not that the model never tries.
+
+### Scans (2026-12-23)
+
+| Tool | Scope | Result |
+|---|---|---|
+| gitleaks 8 | full git history, 11 commits | no leaks |
+| pip-audit | the Python environment of the test run | no known vulnerabilities |
+| npm audit | production and development packages of `apps/web` | 0 vulnerabilities |
+| bandit | `apps/api/marketplace_api` and `packages/*/src` | 0 high. 41 medium, all B608 (string built SQL), all reviewed |
+| osv-scanner | not installed locally | runs in CI against `package-lock.json` |
+
+The 41 medium findings are statements assembled from fixed fragments. Each interpolated value is
+one of: a WHERE clause built by the filter builders from constant fragments and bind parameter
+names, a column or relation name read from the semantic layer file, a constant such as a column
+list, or a loop index. Request values are always bound parameters. They are recorded in
+`.bandit-baseline.json`, so CI fails on any new finding and a developer reviews each one when it
+appears. The low severity findings (assert statements used for type narrowing, the word
+"password" in constants and field names, subprocess calls with fixed argument lists) are not gating.
+
+### Findings of the review and their fixes
+
+| Finding | Severity | Fix |
+|---|---|---|
+| The web application had no Content Security Policy of its own (only API responses had one) | Medium | `apps/web/csp.ts`, served by the preview server and `infra/Caddyfile`, kept equal by a test, exercised by a browser test that fails on any violation |
+| Form validation probed for `eval`, which a policy without `unsafe-eval` reports as a violation | Low | Validation library set to its non-compiling mode (`src/lib/zod-config.ts`) |
+| A cancelled statement, a lost connection or an exhausted pool returned a generic 500 | Low | Mapped to 504 `query-timeout` and 503 `database-unavailable`, `dependency-unavailable`, `busy`, with `Retry-After` |
+| No upper bound on statement time or pool wait | Medium | `DB_STATEMENT_TIMEOUT_MS`, `DB_POOL_TIMEOUT_SECONDS`, `DB_CONNECT_TIMEOUT_SECONDS` |
+| The Copilot accepted questions while the model server was down and failed late | Low | Admission check with a cached probe: 503 `llm-unavailable` before anything is stored |
+| No CI, no dependency update configuration | Medium | `.github/workflows/ci.yml`, `.github/dependabot.yml` |
+
+No high or medium finding remains open.
+
+### Content Security Policy of the web application
+
+`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;
+font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
+frame-ancestors 'none'`. Scripts are strict: no inline code, no `eval`. Inline styles are
+allowed because two libraries insert `<style>` elements at run time (the toast library, and the
+scroll lock of dialogs, whose rules contain computed values that a hash cannot cover). The
+policy is set by the preview server (`apps/web/csp.ts`) and by the proxy (`infra/Caddyfile`). The
+browser test visits every public page and every application page, opens the Copilot and asserts
+that the browser reports no violation.
+
+### Open items
+
+These do not block the phase and are recorded so that they are not forgotten.
+
+* **No Python lock file.** `uv.lock` has not been generated, so Python dependency versions are
+  ranges, and `pip-audit` was run against the environment of the test run. Generate and commit
+  `uv.lock` (`uv lock`) before a release, and let Dependabot update it.
+* **GitHub Actions are referenced by version tag**, not by commit hash. Pin them to hashes for a
+  release.
+* **Model files are not pinned to a revision.** The first download of a model from the hub takes
+  whatever the name points to at that time. Record the revision when the models are chosen.
+* **Dependabot and secret scanning must be enabled in the repository settings.** The
+  configuration file is in the repository; the settings (Code security: Dependabot alerts and
+  security updates, secret scanning, push protection) are an account level action that cannot be
+  confirmed from the code.
+* The login throttle and the Copilot rate limit are per process (see Limitations).
+
 ## Limitations and deployment responsibilities
 
 * **Scope settings are session variables.** Any SQL executed on a connection can call
@@ -153,6 +269,7 @@ are stored only as keyed HMAC-SHA256 hashes (`AUDIT_HASH_KEY`).
   and sets no cookie before sign-in. The cookie notice and policy say exactly this.
 * Content is React-rendered, review text never reaches the public pages, and the pages carry no
   inline scripts except JSON-LD that is built from constants.
+* The production build is served under a strict Content Security Policy (see "Security review").
 
 ## Application (apps/web, signed in)
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, PanelLeft, Sparkles } from "lucide-react";
+import { CircleAlert, Download, PanelLeft, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { ReviewPanel } from "../copilot/ReviewPanel";
 import { isActive, statusText, toMarkdown } from "../copilot/state";
 import { TurnView } from "../copilot/TurnView";
 import { useCopilot } from "../copilot/useCopilot";
-import type { Example } from "../copilot/api";
+import type { CopilotStatus, Example } from "../copilot/api";
 import { PageHeader } from "../components/PageHeader";
 import { RequirePermission } from "../components/Forbidden";
 import { downloadBlob, fileName } from "../export";
@@ -41,6 +41,16 @@ function CopilotInner() {
   const [drawer, setDrawer] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const examples = useQuery({ queryKey: ["examples", user?.user_id], queryFn: () => api<{ examples: Example[] }>("/api/v1/copilot/examples"), staleTime: 10 * 60_000 });
+
+  // The model server can be down while everything else works. The page says so before anyone
+  // types, and checks again on its own (quickly while it is down, slowly otherwise).
+  const status = useQuery({
+    queryKey: ["copilot-status", user?.user_id],
+    queryFn: () => api<CopilotStatus>("/api/v1/copilot/status"),
+    refetchInterval: (q) => (q.state.data?.available === false ? 15_000 : 60_000),
+    retry: false,
+  });
+  const unavailable = status.data?.available === false;
 
   const pickChoice = (c: Choice) => {
     setChoice(c);
@@ -159,6 +169,18 @@ function CopilotInner() {
             {copilot.compares.map((c) => <ComparePanel key={c.id} entry={c} mode={mode} />)}
             <div ref={end} />
           </div>
+          {unavailable ? (
+            <div role="alert" data-testid="llm-down" className="flex flex-wrap items-start gap-3 rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm">
+              <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">The language model server is not reachable</p>
+                <p className="mt-1 text-muted-foreground">
+                  The copilot cannot answer until it is back. Dashboards, reviews and exports are not affected. This page checks again every few seconds.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => void status.refetch()} disabled={status.isFetching}>Check again</Button>
+            </div>
+          ) : null}
           <p role="status" aria-live="polite" className="sr-only" data-testid="announce">{announce}</p>
           <Composer
             choice={choice}
@@ -166,6 +188,7 @@ function CopilotInner() {
             onChoice={pickChoice}
             onMode={setMode}
             busy={busy}
+            unavailable={unavailable}
             draft={draft}
             onDraft={setDraft}
             onSend={(text) => void ask(text)}

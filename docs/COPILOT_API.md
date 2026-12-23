@@ -48,7 +48,8 @@ contract tests validate against.
 
 Before the stream starts, problems are plain HTTP errors: 401, 403 (viewer), 404 (conversation not
 yours), 422 (invalid body), 429 (`copilot-rate-limit`, with `Retry-After`), 503 (`copilot-busy` when
-the queue is full, `framework-unavailable`).
+the queue is full, `framework-unavailable`, `llm-unavailable` when the model server does not answer,
+with `Retry-After: 15`; check `GET /copilot/status` first).
 
 ## Comparison: `POST /copilot/compare`
 

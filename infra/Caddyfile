@@ -12,7 +12,16 @@ https://localhost:8443 {
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8080
 	}
+	# The web application is served under a strict Content Security Policy. The values are the
+	# ones of apps/web/csp.ts (a test keeps them equal). The API sets its own headers.
 	handle {
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			X-Frame-Options "DENY"
+			Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		}
 		reverse_proxy 127.0.0.1:5173
 	}
 }

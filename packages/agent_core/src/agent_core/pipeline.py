@@ -34,6 +34,7 @@ from .schemas import (
     WorkerTask,
 )
 from .semantic import MetricQuerySpec
+from .telemetry import instrument_chat
 from .tools import (
     ReviewFilters,
     ReviewStats,
@@ -118,7 +119,7 @@ class AgentPipeline:
         config: PipelineConfig | None = None,
         categories: list[str] | None = None,
     ) -> None:
-        self.llm = llm
+        self.llm = instrument_chat(llm)
         self.env = env
         self.router = router
         self.fewshot = fewshot or FewShotStore([])

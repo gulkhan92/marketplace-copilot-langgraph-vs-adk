@@ -7,6 +7,7 @@ import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
 import remarkMdxFrontmatter from "remark-mdx-frontmatter";
 import { defineConfig, type Plugin } from "vitest/config";
+import { SECURITY_HEADERS } from "./csp.ts";
 import { parseFrontmatter } from "./src/content/frontmatter.ts";
 
 const ARTICLES = path.resolve(import.meta.dirname, "src/content/articles");
@@ -58,7 +59,8 @@ export default defineConfig({
   ],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   server: { port: 5173, proxy: { "/api": api } },
-  preview: { port: 4173, proxy: { "/api": api } },
+  // The development server needs inline scripts for hot reload, so only the production build is served under the policy.
+  preview: { port: 4173, proxy: { "/api": api }, headers: SECURITY_HEADERS },
   build: {
     target: "es2022",
     sourcemap: false,
@@ -70,6 +72,13 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     css: false,
     include: ["src/**/*.test.{ts,tsx}"],
-    coverage: { provider: "v8", include: ["src/**"], exclude: ["src/test/**"] },
+    // The gate of the plan (Phase 12): at least 70 percent of statements and lines.
+    coverage: {
+      provider: "v8",
+      include: ["src/**"],
+      exclude: ["src/test/**", "src/**/*.test.{ts,tsx}", "src/vite-env.d.ts"],
+      reporter: ["text-summary", "text"],
+      thresholds: { statements: 70, lines: 70 },
+    },
   },
 });

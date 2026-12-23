@@ -40,6 +40,7 @@ export function Composer({
   onSend,
   onStop,
   busy,
+  unavailable = false,
   draft,
   onDraft,
 }: {
@@ -50,6 +51,8 @@ export function Composer({
   onSend: (text: string) => void;
   onStop: () => void;
   busy: boolean;
+  /** The model server is down: the question can be written but not sent. */
+  unavailable?: boolean;
   draft: string;
   onDraft: (text: string) => void;
 }) {
@@ -59,7 +62,7 @@ export function Composer({
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     setTouched(true);
-    if (!text || busy || text.length > MAX) return;
+    if (!text || busy || unavailable || text.length > MAX) return;
     onSend(text);
     onDraft("");
     setTouched(false);
@@ -109,7 +112,7 @@ export function Composer({
               <Square /> Stop
             </Button>
           ) : null}
-          <Button type="submit" disabled={busy || !text || text.length > MAX}>
+          <Button type="submit" disabled={busy || unavailable || !text || text.length > MAX} title={unavailable ? "The language model server is not reachable" : undefined}>
             <Send /> {choice === "compare" ? "Compare" : "Ask"}
           </Button>
         </div>

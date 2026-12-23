@@ -25,7 +25,8 @@ never send two refresh requests with the same cookie at the same time.
 | Method and path | Permission | Description |
 |---|---|---|
 | `GET /health/live` | none | Liveness probe |
-| `GET /health/ready` | none | Readiness probe (database and schema) |
+| `GET /health/ready` | none | Readiness probe (database and schema). `checks.llm` reports the model server (`up`, `down`, `unchecked`) and never decides readiness |
+| `GET /metrics` | optional bearer token | Prometheus text format; 404 unless `METRICS_ENABLED=true`; not in the OpenAPI document (`docs/OBSERVABILITY.md`) |
 | `POST /auth/login` | none | Sign in. Rate limited, with progressive backoff |
 | `POST /auth/refresh` | refresh cookie and CSRF header | Rotate the refresh token, issue an access token |
 | `POST /auth/logout` | refresh cookie and CSRF header | Revoke the session |
@@ -45,6 +46,7 @@ never send two refresh requests with the same cookie at the same time.
 | `GET /reviews/topics`, `/reviews/sentiment-trend` | `analytics:read` | Topic sizes and sentiment over time |
 | `PATCH /me/profile` | any signed-in role | Change the display name (nothing else) |
 | `POST /auth/password` | any signed-in role | Change the password with the current one; closes the sessions on other devices and keeps the current one; wrong password 403, audited. Under `/auth` because the refresh cookie is scoped to that path |
+| `GET /copilot/status` | `copilot:use` | Whether the model server answers and how busy the queue is. A down server does not affect any other endpoint. Chat and compare answer `503 llm-unavailable` (`Retry-After: 15`) while it is down |
 | `GET /copilot/examples` | `copilot:use` | Example prompts for the caller's role (hand written, not the golden set) |
 | `GET /lab/status`, `GET /lab/runs`, `GET /lab/runs/{id}`, `GET /lab/runs/{id}/failures` | `lab:use` | Stored benchmark runs, accuracy by category, latency, and failing runs with checks, trace and (when the golden set exists) question and expected values |
 | `POST /lab/runs`, `GET /lab/jobs/{id}` | admin / `lab:use` | Start a small benchmark run as a background job (409 without the golden set or while one runs, 503 without the model server); follow its output |
@@ -70,6 +72,19 @@ never send two refresh requests with the same cookie at the same time.
 
 Lab endpoints are added in a later phase and follow the same conventions: a permission
 dependency plus the scoped database session.
+
+## Errors and correlation
+
+Every response has `X-Request-ID` and `X-Trace-ID` (a valid W3C `traceparent` request header sets
+the trace id). Problem types that report a dependency or a limit:
+
+| Status | Problem type | Meaning | Client action |
+|---|---|---|---|
+| 429 | `rate-limited`, `copilot-rate-limit` | A rate limit was reached | Wait for `Retry-After` |
+| 503 | `llm-unavailable` | The model server does not answer (Copilot only) | Retry after 15 s; dashboards still work |
+| 503 | `copilot-busy` | The queue for the model server is full | Retry after 10 s |
+| 503 | `database-unavailable`, `dependency-unavailable`, `busy` | The database cannot be reached, a connection was lost, or the connection pool is exhausted | Retry after 5 s |
+| 504 | `query-timeout` | A statement ran longer than `DB_STATEMENT_TIMEOUT_MS` | Narrow the filters |
 
 ## Common query parameters (analytics and reviews)
 

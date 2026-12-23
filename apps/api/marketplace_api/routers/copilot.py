@@ -21,11 +21,14 @@ from ..copilot.models import (
     CompareResponse,
     ConversationList,
     ConversationOut,
+    CopilotStatus,
     ErrorOut,
     FeedbackOut,
     FeedbackRequest,
+    LlmStatus,
     MessageOut,
     PlanOut,
+    QueueStatus,
     RunOut,
     RunSummary,
     StepOut,
@@ -51,7 +54,7 @@ State = Annotated[CopilotState, Depends(get_state)]
 Db = Annotated[Database, Depends(get_database)]
 
 
-def admit(state: CopilotState, principal: Principal, frameworks: list[str]) -> None:
+async def admit(state: CopilotState, principal: Principal, frameworks: list[str]) -> None:
     """Checks that happen before anything is stored or streamed, so they are plain HTTP errors."""
     for framework in frameworks:
         if framework not in state.engines.available():
@@ -61,6 +64,18 @@ def admit(state: CopilotState, principal: Principal, frameworks: list[str]) -> N
                 "Framework unavailable",
                 f"'{framework}' is not enabled.",
             )
+    llm = await state.engines.health(
+        state.settings.llm_probe_timeout_seconds, state.settings.llm_probe_ttl_seconds
+    )
+    if llm.status == "down":
+        raise ProblemError(
+            503,
+            "llm-unavailable",
+            "The language model is not available",
+            "The model server does not answer, so the copilot cannot run. "
+            "Dashboards and reports are not affected. Try again in a moment.",
+            {"Retry-After": "15"},
+        )
     wait = state.limiter.check(str(principal.user_id))
     if wait is not None:
         raise ProblemError(
@@ -82,6 +97,34 @@ def admit(state: CopilotState, principal: Principal, frameworks: list[str]) -> N
 
 def not_found() -> ProblemError:
     return ProblemError(404, "not-found", "Not found", "No such conversation or run.")
+
+
+@router.get(
+    "/status",
+    response_model=CopilotStatus,
+    summary="Copilot availability",
+    description=(
+        "Reports whether the model server answers and how busy the queue is. A `down` model "
+        "server does not affect any other endpoint. The result is cached for a few seconds."
+    ),
+    responses=problem_responses(401, 403),
+)
+async def status(principal: User, state: State) -> CopilotStatus:
+    llm = await state.engines.health(
+        state.settings.llm_probe_timeout_seconds, state.settings.llm_probe_ttl_seconds
+    )
+    gate = state.gate
+    return CopilotStatus(
+        available=llm.status != "down",
+        llm=LlmStatus(status=llm.status, model=state.engines.model_name, detail=llm.detail),
+        frameworks=state.engines.available(),
+        queue=QueueStatus(
+            running=gate.running,
+            waiting=gate.waiting,
+            max_concurrent=gate.max_concurrent,
+            max_queue=gate.max_queue,
+        ),
+    )
 
 
 @router.get(
@@ -108,7 +151,7 @@ async def examples(principal: User) -> ExampleList:
 async def chat(
     body: ChatRequest, request: Request, principal: User, state: State, db: Db
 ) -> StreamingResponse:
-    admit(state, principal, [body.framework])
+    await admit(state, principal, [body.framework])
     try:
         prepared = await prepare_run(
             state,
@@ -143,7 +186,7 @@ async def chat(
 async def compare(
     body: CompareRequest, request: Request, principal: User, state: State, db: Db
 ) -> CompareResponse:
-    admit(state, principal, list(FRAMEWORKS))
+    await admit(state, principal, list(FRAMEWORKS))
     ip = client_ip(request)
     try:
         first = await prepare_run(

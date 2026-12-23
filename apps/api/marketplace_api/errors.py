@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy import exc as sa_exc
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_CONTENT_TYPE = "application/problem+json"
@@ -83,6 +84,7 @@ def problem_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
         422: "Validation error",
         429: "Too many requests",
         503: "Dependency unavailable",
+        504: "A query ran longer than the server allows",
     }
     return {
         s: {
@@ -149,6 +151,63 @@ def install_error_handlers(app: FastAPI) -> None:
             title,
             None,
             headers=dict(exc.headers) if exc.headers else None,
+        )
+
+    @app.exception_handler(sa_exc.DBAPIError)
+    async def handle_database(request: Request, exc: sa_exc.DBAPIError) -> JSONResponse:
+        """A statement cancelled by the server's timeout is a 504, a lost connection a 503.
+        Anything else is a defect and falls through to the generic 500 (and is logged)."""
+        origin = exc.orig
+        state = getattr(origin, "sqlstate", None) or getattr(origin, "pgcode", None)
+        if state == "57014":
+            log.warning("query_timeout", path=request.url.path)
+            return problem_response(
+                request,
+                504,
+                "query-timeout",
+                "The query took too long",
+                "The request needed more time than the server allows. Narrow the filters and retry.",
+            )
+        if (
+            isinstance(exc, (sa_exc.OperationalError, sa_exc.InterfaceError))
+            or exc.connection_invalidated
+        ):
+            log.error("database_unavailable", error_type=type(origin).__name__)
+            return problem_response(
+                request,
+                503,
+                "database-unavailable",
+                "The database is not available",
+                "The service cannot reach its database. Retry in a moment.",
+                headers={"Retry-After": "5"},
+            )
+        return await handle_unexpected(request, exc)
+
+    @app.exception_handler(OSError)
+    async def handle_connection(request: Request, exc: OSError) -> JSONResponse:
+        """A refused or reset connection (the database, mostly) surfaces as an OSError before
+        SQLAlchemy can wrap it. Request handlers do not use files, so it is a dependency
+        problem, reported as a retryable 503 and logged."""
+        log.error("dependency_unavailable", error_type=type(exc).__name__, path=request.url.path)
+        return problem_response(
+            request,
+            503,
+            "dependency-unavailable",
+            "A required service is not available",
+            "The service cannot reach a dependency, usually the database. Retry in a moment.",
+            headers={"Retry-After": "5"},
+        )
+
+    @app.exception_handler(sa_exc.TimeoutError)
+    async def handle_pool_timeout(request: Request, exc: sa_exc.TimeoutError) -> JSONResponse:
+        log.error("database_pool_exhausted", path=request.url.path)
+        return problem_response(
+            request,
+            503,
+            "busy",
+            "The service is busy",
+            "All database connections are in use. Retry in a moment.",
+            headers={"Retry-After": "5"},
         )
 
     @app.exception_handler(Exception)

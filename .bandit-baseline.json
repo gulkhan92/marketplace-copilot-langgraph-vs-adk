@@ -1,0 +1,2915 @@
+{
+ "errors": [],
+ "generated_at": "2026-12-23T13:02:43Z",
+ "metrics": {
+  "_totals": {
+   "CONFIDENCE.HIGH": 18,
+   "CONFIDENCE.LOW": 35,
+   "CONFIDENCE.MEDIUM": 11,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 26,
+   "SEVERITY.MEDIUM": 38,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 16893,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 2,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/__main__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 16,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 1,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/cache.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 48,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/context.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 99,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/engine.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 111,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/filters.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 1,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 1,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 109,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/forecast.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 17,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/models.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 692,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/periods.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 75,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/reviews.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 6,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 6,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 214,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/service.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 157,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/analytics/translate.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 49,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/config.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 104,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 1,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/engines.py": {
+   "CONFIDENCE.HIGH": 1,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 1,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 109,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/events.py": {
+   "CONFIDENCE.HIGH": 1,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 185,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/examples.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 44,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/gate.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 62,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/models.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 292,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/service.py": {
+   "CONFIDENCE.HIGH": 1,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 245,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/copilot/store.py": {
+   "CONFIDENCE.HIGH": 2,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 243,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/db.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 96,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/deps.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 137,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/errors.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 195,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/lab/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 0,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/lab/jobs.py": {
+   "CONFIDENCE.HIGH": 1,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 93,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/logging_setup.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 61,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/main.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 167,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/middleware.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 210,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/observability.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 86,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/rate_limit.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 31,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 0,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/account.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 2,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 154,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/admin.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 4,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 4,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 461,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/analytics.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 11,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 11,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 875,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/auth.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 113,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/contact.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 69,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/copilot.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 300,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/exports.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 1,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 1,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 164,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/health.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 44,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/lab.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 2,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 2,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 479,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/meta.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 137,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/reviews.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 3,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 3,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 323,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/saved_views.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 154,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/routers/scope.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 37,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/schemas.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 4,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 4,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 163,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/security/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 0,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/security/passwords.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 24,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/security/permissions.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 42,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/security/throttle.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 59,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/security/tokens.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 61,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/seed.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 82,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/services/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 0,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/services/audit.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 2,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 45,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/services/auth.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 210,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "apps/api/marketplace_api/startup.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 66,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 1,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/bakeoff.py": {
+   "CONFIDENCE.HIGH": 3,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 3,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 387,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/composer.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 255,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/config.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 37,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/embeddings.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 123,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/fewshot.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 41,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/forecast.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 75,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/guards.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 413,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/llm.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 270,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/pipeline.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 1,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 1,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 791,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/prompt_store.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 45,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/prompts/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 0,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/recorder.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 125,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/router.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 219,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/schemas.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 109,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/semantic.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 1,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 1,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 178,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/smoke.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 46,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/telemetry.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 198,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/testing.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 119,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/tools.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 6,
+   "CONFIDENCE.MEDIUM": 1,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 7,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 469,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agent_core/src/agent_core/toolspecs.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 65,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 7,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/__main__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 3,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/cli.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 70,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/evalset.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 75,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/models.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 176,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/nodes.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 572,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/runner.py": {
+   "CONFIDENCE.HIGH": 2,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 277,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/session.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 45,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/settings.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 22,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/trace.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 132,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/workers.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 295,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_adk/src/agents_adk/workflow.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 93,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 6,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/__main__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 3,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/checkpoint.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 63,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/cli.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 59,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/common.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 66,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/graph.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 439,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/runner.py": {
+   "CONFIDENCE.HIGH": 2,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 213,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/settings.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 22,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/state.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 52,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/trace.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 48,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/agents_langgraph/src/agents_langgraph/workers.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 264,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/__init__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 3,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/__main__.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 3,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/aggregate.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 1,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 131,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/charts.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 123,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/cli.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 181,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/coldstart.py": {
+   "CONFIDENCE.HIGH": 2,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 80,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/faults.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 75,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/footprint.py": {
+   "CONFIDENCE.HIGH": 2,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 2,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 201,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/report.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 481,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/runner.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 227,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/scorecard.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 93,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/scoring.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 165,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/stats.py": {
+   "CONFIDENCE.HIGH": 1,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 75,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "packages/benchmark/src/benchmark/store.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 74,
+   "nosec": 0,
+   "skipped_tests": 0
+  }
+ },
+ "results": [
+  {
+   "code": "107                 clauses.append(\n108                     f\"order_id IN (SELECT order_id FROM {items_relation} \"\n109                     f\"WHERE {item_column} = ANY(:{key}))\"\n110                 )\n",
+   "col_offset": 22,
+   "end_col_offset": 56,
+   "filename": "apps/api/marketplace_api/analytics/filters.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 108,
+   "line_range": [
+    108,
+    109
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "125             clauses.append(\n126                 \"EXISTS (SELECT 1 FROM rag.review_sentiment s \"\n127                 f\"WHERE s.chunk_id = {alias}.chunk_id AND s.label = ANY(:f_sent))\"\n128             )\n",
+   "col_offset": 16,
+   "end_col_offset": 37,
+   "filename": "apps/api/marketplace_api/analytics/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 126,
+   "line_range": [
+    126,
+    127
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "131             clauses.append(\n132                 \"EXISTS (SELECT 1 FROM rag.review_topic_assignments a \"\n133                 f\"WHERE a.chunk_id = {alias}.chunk_id AND a.topic_id = ANY(:f_topic))\"\n134             )\n",
+   "col_offset": 16,
+   "end_col_offset": 37,
+   "filename": "apps/api/marketplace_api/analytics/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 132,
+   "line_range": [
+    132,
+    133
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "188         parts.append(\n189             \"SELECT c.chunk_id, row_number() OVER (ORDER BY \"\n190             \"ts_rank_cd(c.tsv, websearch_to_tsquery('portuguese', :q)) DESC, c.chunk_id) AS rnk \"\n191             \"FROM rag.review_chunks c \"\n192             f\"WHERE c.tsv @@ websearch_to_tsquery('portuguese', :q){where} \"\n193             \"ORDER BY ts_rank_cd(c.tsv, websearch_to_tsquery('portuguese', :q)) DESC, c.chunk_id \"\n194             \"LIMIT :cand\"\n195         )\n",
+   "col_offset": 12,
+   "end_col_offset": 67,
+   "filename": "apps/api/marketplace_api/analytics/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 189,
+   "line_range": [
+    189,
+    190,
+    191,
+    192,
+    193,
+    194
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "204         parts.append(\n205             \"SELECT c.chunk_id, row_number() OVER (ORDER BY c.embedding <=> CAST(:vec AS vector), \"\n206             \"c.chunk_id) AS rnk FROM rag.review_chunks c \"\n207             f\"WHERE c.embedding IS NOT NULL{where} \"\n208             \"ORDER BY c.embedding <=> CAST(:vec AS vector), c.chunk_id LIMIT :cand\"\n209         )\n",
+   "col_offset": 12,
+   "end_col_offset": 43,
+   "filename": "apps/api/marketplace_api/analytics/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 205,
+   "line_range": [
+    205,
+    206,
+    207,
+    208
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "209         )\n210     union = \" UNION ALL \".join(f\"(SELECT * FROM ({p}) x{i})\" for i, p in enumerate(parts))\n211     sql = f\"\"\"\n",
+   "col_offset": 33,
+   "end_col_offset": 49,
+   "filename": "apps/api/marketplace_api/analytics/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 210,
+   "line_range": [
+    210
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "210     union = \" UNION ALL \".join(f\"(SELECT * FROM ({p}) x{i})\" for i, p in enumerate(parts))\n211     sql = f\"\"\"\n212         WITH ranked AS ({union}),\n213         fused AS (\n214             SELECT chunk_id, sum(1.0 / (:k + rnk)) AS relevance FROM ranked GROUP BY chunk_id\n215             ORDER BY relevance DESC, chunk_id LIMIT :max_results\n216         ), page AS (\n217             SELECT chunk_id, relevance, count(*) OVER () AS total FROM fused\n218             ORDER BY relevance DESC, chunk_id OFFSET :offset LIMIT :limit\n219         )\n220         SELECT c.chunk_id AS id, c.text, c.score, c.language, c.state, c.category, c.seller_id,\n221                c.created_at, s.label AS sentiment, t.label_en AS topic,\n222                ts_headline('portuguese', c.text, websearch_to_tsquery('portuguese', :q),\n223                            '{HIGHLIGHT_OPTIONS}') AS highlight,\n224                p.relevance, p.total\n225         FROM page p\n226         JOIN rag.review_chunks c USING (chunk_id)\n227         LEFT JOIN rag.review_sentiment s USING (chunk_id)\n228         LEFT JOIN rag.review_topic_assignments a USING (chunk_id)\n229         LEFT JOIN rag.review_topics t ON t.topic_id = a.topic_id\n230         ORDER BY p.relevance DESC, c.chunk_id\n231     \"\"\"\n232     rows = await fetch(session, sql, params)\n",
+   "col_offset": 14,
+   "end_col_offset": 24,
+   "filename": "apps/api/marketplace_api/analytics/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 211,
+   "line_range": [
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "72     try:\n73         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310\n74             ok = 200 <= response.status < 300\n",
+   "col_offset": 13,
+   "end_col_offset": 61,
+   "filename": "apps/api/marketplace_api/copilot/engines.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 22,
+    "link": "https://cwe.mitre.org/data/definitions/22.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+   "line_number": 73,
+   "line_range": [
+    73
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen",
+   "test_id": "B310",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "189         plan = result.plan\n190         assert plan is not None  # noqa: S101\n191         workers = [t.worker for t in plan.tasks]\n",
+   "col_offset": 8,
+   "end_col_offset": 31,
+   "filename": "apps/api/marketplace_api/copilot/events.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 190,
+   "line_range": [
+    190
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "225             return\n226         assert result is not None  # noqa: S101\n227         status = \"finished\"\n",
+   "col_offset": 8,
+   "end_col_offset": 33,
+   "filename": "apps/api/marketplace_api/copilot/service.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 226,
+   "line_range": [
+    226
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "35         ).first()\n36         assert row is not None  # noqa: S101\n37         return row[0]\n",
+   "col_offset": 8,
+   "end_col_offset": 30,
+   "filename": "apps/api/marketplace_api/copilot/store.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 36,
+   "line_range": [
+    36
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "268     ).first()\n269     assert row is not None  # noqa: S101\n270     return row[0]\n",
+   "col_offset": 4,
+   "end_col_offset": 26,
+   "filename": "apps/api/marketplace_api/copilot/store.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 269,
+   "line_range": [
+    269
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "72     )\n73     assert process.stdout is not None  # noqa: S101\n74     async for line in process.stdout:\n",
+   "col_offset": 4,
+   "end_col_offset": 37,
+   "filename": "apps/api/marketplace_api/lab/jobs.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 73,
+   "line_range": [
+    73
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "42             \"examples\": [\n43                 {\"current_password\": \"the-old-demo-password\", \"new_password\": \"a-new-long-password\"}\n44             ]\n",
+   "col_offset": 17,
+   "end_col_offset": 35,
+   "filename": "apps/api/marketplace_api/routers/account.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'the-old-demo-password'",
+   "line_number": 43,
+   "line_range": [
+    43
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "42             \"examples\": [\n43                 {\"current_password\": \"the-old-demo-password\", \"new_password\": \"a-new-long-password\"}\n44             ]\n",
+   "col_offset": 62,
+   "end_col_offset": 76,
+   "filename": "apps/api/marketplace_api/routers/account.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'a-new-long-password'",
+   "line_number": 43,
+   "line_range": [
+    43
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "72             await session.execute(\n73                 text(f\"SELECT {USER_COLUMNS} FROM app.users ORDER BY created_at, email\")\n74             )\n",
+   "col_offset": 23,
+   "end_col_offset": 30,
+   "filename": "apps/api/marketplace_api/routers/admin.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 73,
+   "line_range": [
+    73
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "101                         text(\n102                             \"INSERT INTO app.users (email, display_name, password_hash, role, seller_id) \"\n103                             f\"VALUES (lower(:email), :name, :hash, :role, :seller) RETURNING {USER_COLUMNS}\"\n104                         ),\n",
+   "col_offset": 28,
+   "end_col_offset": 93,
+   "filename": "apps/api/marketplace_api/routers/admin.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 102,
+   "line_range": [
+    102,
+    103
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "150             await session.execute(\n151                 text(f\"SELECT {USER_COLUMNS} FROM app.users WHERE user_id = :id FOR UPDATE\"),\n152                 {\"id\": user_id},\n",
+   "col_offset": 23,
+   "end_col_offset": 30,
+   "filename": "apps/api/marketplace_api/routers/admin.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 151,
+   "line_range": [
+    151
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "181                         text(\n182                             \"UPDATE app.users SET role = :role, seller_id = :seller, is_active = :active, \"\n183                             f\"display_name = :name WHERE user_id = :id RETURNING {USER_COLUMNS}\"\n184                         ),\n",
+   "col_offset": 28,
+   "end_col_offset": 81,
+   "filename": "apps/api/marketplace_api/routers/admin.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 182,
+   "line_range": [
+    182,
+    183
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "326             session,\n327             f\"SELECT order_status, count(*) AS orders FROM analytics.orders_enriched{where} GROUP BY 1\",\n328             params,\n",
+   "col_offset": 14,
+   "end_col_offset": 84,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 327,
+   "line_range": [
+    327
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "367             session,\n368             \"SELECT extract(isodow FROM purchase_ts)::int AS weekday, \"\n369             \"extract(hour FROM purchase_ts)::int AS hour, count(*) AS orders, \"\n370             \"coalesce(sum(gmv), 0) AS gmv FROM analytics.orders_enriched \"\n371             f\"WHERE is_valid{where} GROUP BY 1, 2\",\n372             params,\n",
+   "col_offset": 12,
+   "end_col_offset": 28,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 368,
+   "line_range": [
+    368,
+    369,
+    370,
+    371
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "419             session,\n420             \"WITH base AS (SELECT customer_unique_id, purchase_month \"\n421             f\"FROM analytics.orders_enriched WHERE is_valid{where}), \"\n422             \"f AS (SELECT customer_unique_id, min(purchase_month) AS cohort FROM base GROUP BY 1) \"\n423             f\"SELECT f.cohort, {age} AS k, count(DISTINCT b.customer_unique_id) AS customers \"\n424             \"FROM base b JOIN f USING (customer_unique_id) \"\n425             f\"WHERE f.cohort BETWEEN :cohort_from AND :cohort_to AND {age} <= :months \"\n426             \"GROUP BY 1, 2 ORDER BY 1, 2\",\n427             params,\n",
+   "col_offset": 12,
+   "end_col_offset": 59,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 420,
+   "line_range": [
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "534             session,\n535             \"SELECT least(n, :cap) AS bin, count(*) AS customers FROM (\"\n536             \"SELECT customer_unique_id, count(*) AS n FROM analytics.orders_enriched \"\n537             f\"WHERE is_valid{where} GROUP BY 1) t GROUP BY 1 ORDER BY 1\",\n538             params | {\"cap\": ORDER_BINS},\n",
+   "col_offset": 12,
+   "end_col_offset": 28,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 535,
+   "line_range": [
+    535,
+    536,
+    537
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "604                 session,\n605                 \"SELECT count(*) AS n, avg(delivery_days) AS mean, \"\n606                 \"percentile_cont(0.5) WITHIN GROUP (ORDER BY delivery_days) AS p50, \"\n607                 \"percentile_cont(0.9) WITHIN GROUP (ORDER BY delivery_days) AS p90, \"\n608                 \"percentile_cont(0.95) WITHIN GROUP (ORDER BY delivery_days) AS p95 \"\n609                 f\"FROM analytics.orders_enriched WHERE delivery_days IS NOT NULL{where}\",\n610                 params,\n",
+   "col_offset": 16,
+   "end_col_offset": 80,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 605,
+   "line_range": [
+    605,
+    606,
+    607,
+    608,
+    609
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "614             session,\n615             \"SELECT least(floor(delivery_days / :bin)::int, :cap) AS bin, count(*) AS orders \"\n616             \"FROM analytics.orders_enriched \"\n617             f\"WHERE delivery_days IS NOT NULL{where} GROUP BY 1 ORDER BY 1\",\n618             params | {\"bin\": bin_days, \"cap\": cap},\n",
+   "col_offset": 12,
+   "end_col_offset": 45,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 615,
+   "line_range": [
+    615,
+    616,
+    617
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "683                 session,\n684                 base + \"SELECT count(*) AS n, avg(gap_days) AS mean, \"\n685                 \"percentile_cont(0.5) WITHIN GROUP (ORDER BY gap_days) AS median \"\n686                 f\"FROM g WHERE true{where}\",\n687                 params,\n",
+   "col_offset": 23,
+   "end_col_offset": 35,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 684,
+   "line_range": [
+    684,
+    685,
+    686
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "691             session,\n692             base + \"SELECT floor((greatest(least(gap_days, :cap), -:cap)) / :w)::int AS bin, \"\n693             f\"count(*) AS orders FROM g WHERE true{where} GROUP BY 1 ORDER BY 1\",\n694             params | {\"cap\": GAP_LIMIT, \"w\": GAP_BIN_DAYS},\n",
+   "col_offset": 19,
+   "end_col_offset": 50,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 692,
+   "line_range": [
+    692,
+    693
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "713         )\n714         impact = (await fetch(session, base + f\"SELECT {cases} FROM g WHERE true{where}\", params))[\n715             0\n",
+   "col_offset": 48,
+   "end_col_offset": 55,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 714,
+   "line_range": [
+    714
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "729             session,\n730             base + \"SELECT customer_state AS state, count(*) AS n, \"\n731             \"percentile_cont(0.05) WITHIN GROUP (ORDER BY delivery_days) AS p05, \"\n732             \"percentile_cont(0.25) WITHIN GROUP (ORDER BY delivery_days) AS q1, \"\n733             \"percentile_cont(0.5) WITHIN GROUP (ORDER BY delivery_days) AS median, \"\n734             \"percentile_cont(0.75) WITHIN GROUP (ORDER BY delivery_days) AS q3, \"\n735             \"percentile_cont(0.95) WITHIN GROUP (ORDER BY delivery_days) AS p95 \"\n736             f\"FROM g WHERE delivery_days IS NOT NULL{where} \"\n737             \"GROUP BY 1 HAVING count(*) >= :min_orders ORDER BY median DESC, 1\",\n738             params | {\"min_orders\": MIN_STATE_ORDERS},\n",
+   "col_offset": 19,
+   "end_col_offset": 52,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 730,
+   "line_range": [
+    730,
+    731,
+    732,
+    733,
+    734,
+    735,
+    736,
+    737
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "888             session,\n889             \"SELECT seller_rank, seller_rank_pct, cumulative_share, revenue \"\n890             f\"FROM analytics.seller_pareto{where} ORDER BY seller_rank\",\n891             params,\n",
+   "col_offset": 12,
+   "end_col_offset": 42,
+   "filename": "apps/api/marketplace_api/routers/analytics.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 889,
+   "line_range": [
+    889,
+    890
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "155                 session,\n156                 \"SELECT c.chunk_id AS id, c.created_at, c.score, c.state, c.category, \"\n157                 \"s.label AS sentiment, t.label_en AS topic, c.text FROM rag.review_chunks c \"\n158                 \"LEFT JOIN rag.review_sentiment s ON s.chunk_id = c.chunk_id \"\n159                 \"LEFT JOIN rag.review_topic_assignments a ON a.chunk_id = c.chunk_id \"\n160                 f\"LEFT JOIN rag.review_topics t ON t.topic_id = a.topic_id WHERE true{where} \"\n161                 \"ORDER BY c.created_at DESC NULLS LAST, c.chunk_id LIMIT :limit\",\n162                 params | {\"limit\": limit},\n",
+   "col_offset": 16,
+   "end_col_offset": 85,
+   "filename": "apps/api/marketplace_api/routers/exports.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 156,
+   "line_range": [
+    156,
+    157,
+    158,
+    159,
+    160,
+    161
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "405         await session.execute(\n406             text(f\"SELECT count(*) FROM app.benchmark_results WHERE {where}\"),\n407             {\"id\": run_id, \"cat\": category},\n",
+   "col_offset": 19,
+   "end_col_offset": 68,
+   "filename": "apps/api/marketplace_api/routers/lab.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 406,
+   "line_range": [
+    406
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "413                 text(\n414                     \"SELECT result_id, question_id, repetition, scores, metrics, trace \"\n415                     f\"FROM app.benchmark_results WHERE {where} ORDER BY result_id LIMIT :limit OFFSET :offset\"\n416                 ),\n",
+   "col_offset": 20,
+   "end_col_offset": 55,
+   "filename": "apps/api/marketplace_api/routers/lab.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 414,
+   "line_range": [
+    414,
+    415
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "158             session,\n159             \"SELECT t.topic_id, t.label_en, t.keywords, count(*) AS reviews, \"\n160             \"avg(c.score) AS avg_score, \"\n161             \"avg((s.label = 'negative')::int) FILTER (WHERE s.label IS NOT NULL) AS negative_share \"\n162             \"FROM rag.review_topic_assignments a \"\n163             \"JOIN rag.review_chunks c ON c.chunk_id = a.chunk_id \"\n164             \"JOIN rag.review_topics t ON t.topic_id = a.topic_id \"\n165             f\"LEFT JOIN rag.review_sentiment s ON s.chunk_id = c.chunk_id WHERE true{where} \"\n166             \"GROUP BY 1, 2, 3 ORDER BY reviews DESC, t.topic_id LIMIT :limit\",\n167             params | {\"limit\": limit},\n",
+   "col_offset": 12,
+   "end_col_offset": 84,
+   "filename": "apps/api/marketplace_api/routers/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 159,
+   "line_range": [
+    159,
+    160,
+    161,
+    162,
+    163,
+    164,
+    165,
+    166
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "171                 session,\n172                 f\"SELECT count(*) AS n FROM rag.review_chunks c WHERE true{where}\",\n173                 params,\n",
+   "col_offset": 18,
+   "end_col_offset": 74,
+   "filename": "apps/api/marketplace_api/routers/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 172,
+   "line_range": [
+    172
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "255             session,\n256             f\"SELECT c.score, count(*) AS n FROM rag.review_chunks c WHERE true{where} GROUP BY 1\",\n257             params,\n",
+   "col_offset": 14,
+   "end_col_offset": 79,
+   "filename": "apps/api/marketplace_api/routers/reviews.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 256,
+   "line_range": [
+    256
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "18         json_schema_extra={\n19             \"examples\": [{\"email\": \"analyst@example.com\", \"password\": \"a-long-demo-password\"}]\n20         }\n",
+   "col_offset": 58,
+   "end_col_offset": 68,
+   "filename": "apps/api/marketplace_api/schemas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'a-long-demo-password'",
+   "line_number": 19,
+   "line_range": [
+    19
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "29             \"examples\": [\n30                 {\"access_token\": \"eyJhbGciOi...\", \"token_type\": \"bearer\", \"expires_in\": 900}\n31             ]\n",
+   "col_offset": 17,
+   "end_col_offset": 31,
+   "filename": "apps/api/marketplace_api/schemas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'eyJhbGciOi...'",
+   "line_number": 30,
+   "line_range": [
+    30
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "29             \"examples\": [\n30                 {\"access_token\": \"eyJhbGciOi...\", \"token_type\": \"bearer\", \"expires_in\": 900}\n31             ]\n",
+   "col_offset": 50,
+   "end_col_offset": 62,
+   "filename": "apps/api/marketplace_api/schemas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'bearer'",
+   "line_number": 30,
+   "line_range": [
+    30
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "119                     \"role\": \"analyst\",\n120                     \"password\": \"a-long-demo-password\",\n121                 }\n122             ]\n123         }\n124     )\n125     email: EmailStr\n126     display_name: Annotated[\n",
+   "col_offset": 20,
+   "end_col_offset": 30,
+   "filename": "apps/api/marketplace_api/schemas.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'a-long-demo-password'",
+   "line_number": 120,
+   "line_range": [
+    116,
+    117,
+    118,
+    119,
+    120,
+    121
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "24 ADMIN_ACTION = \"admin_action\"\n25 PASSWORD_CHANGE = \"password_change\"  # noqa: S105\n26 PASSWORD_CHANGE_FAILED = \"password_change_failed\"  # noqa: S105\n",
+   "col_offset": 18,
+   "end_col_offset": 35,
+   "filename": "apps/api/marketplace_api/services/audit.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'password_change'",
+   "line_number": 25,
+   "line_range": [
+    25
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "25 PASSWORD_CHANGE = \"password_change\"  # noqa: S105\n26 PASSWORD_CHANGE_FAILED = \"password_change_failed\"  # noqa: S105\n27 BENCHMARK_START = \"benchmark_start\"\n",
+   "col_offset": 25,
+   "end_col_offset": 49,
+   "filename": "apps/api/marketplace_api/services/audit.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'password_change_failed'",
+   "line_number": 26,
+   "line_range": [
+    26
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "16 import statistics\n17 import subprocess\n18 import sys\n",
+   "col_offset": 0,
+   "end_col_offset": 17,
+   "filename": "packages/agent_core/src/agent_core/bakeoff.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Consider possible security implications associated with the subprocess module.",
+   "line_number": 17,
+   "line_range": [
+    17
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
+   "test_id": "B404",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "296         return None\n297     out = subprocess.run(  # noqa: S603\n298         [\"/bin/ps\", \"-o\", \"rss=\", \"-p\", str(pid)], capture_output=True, text=True, check=False\n299     )\n300     return round(int(out.stdout.strip()) / 1024, 0) if out.stdout.strip().isdigit() else None\n",
+   "col_offset": 10,
+   "end_col_offset": 5,
+   "filename": "packages/agent_core/src/agent_core/bakeoff.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "subprocess call - check for execution of untrusted input.",
+   "line_number": 297,
+   "line_range": [
+    297,
+    298,
+    299
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
+   "test_id": "B603",
+   "test_name": "subprocess_without_shell_equals_true"
+  },
+  {
+   "code": "310 \n311     proc = subprocess.Popen(\n312         shlex.split(command), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL\n313     )  # noqa: S603\n314     deadline = time.time() + timeout\n",
+   "col_offset": 11,
+   "end_col_offset": 5,
+   "filename": "packages/agent_core/src/agent_core/bakeoff.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "subprocess call - check for execution of untrusted input.",
+   "line_number": 311,
+   "line_range": [
+    311,
+    312,
+    313
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
+   "test_id": "B603",
+   "test_name": "subprocess_without_shell_equals_true"
+  },
+  {
+   "code": "237                 row = conn.execute(\n238                     \"SELECT min(purchase_date) AS a, max(purchase_date) AS b FROM \"\n239                     + self.env.layer.sources[\"orders\"].relation\n240                 ).fetchone()\n",
+   "col_offset": 20,
+   "end_col_offset": 83,
+   "filename": "packages/agent_core/src/agent_core/pipeline.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 238,
+   "line_range": [
+    238,
+    239
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "189 \n190         sql = f\"SELECT {', '.join(select)} FROM {source.relation}\"\n191         if where:\n",
+   "col_offset": 16,
+   "end_col_offset": 23,
+   "filename": "packages/agent_core/src/agent_core/semantic.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 190,
+   "line_range": [
+    190
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "296     keyword = (\n297         \"SELECT c.chunk_id, row_number() OVER (ORDER BY ts_rank_cd(c.tsv, \"\n298         \"websearch_to_tsquery('portuguese', %(q)s)) DESC, c.chunk_id) AS rnk \"\n299         \"FROM rag.review_chunks c WHERE c.tsv @@ websearch_to_tsquery('portuguese', %(q)s)\"\n300         f\"{where} ORDER BY ts_rank_cd(c.tsv, websearch_to_tsquery('portuguese', %(q)s)) DESC, \"\n301         \"c.chunk_id LIMIT %(cand)s\"\n302     )\n",
+   "col_offset": 8,
+   "end_col_offset": 91,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 297,
+   "line_range": [
+    297,
+    298,
+    299,
+    300,
+    301
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "308         parts.append(\n309             \"SELECT c.chunk_id, row_number() OVER (ORDER BY c.embedding <=> %(vec)s::vector, \"\n310             \"c.chunk_id) AS rnk FROM rag.review_chunks c WHERE c.embedding IS NOT NULL\"\n311             f\"{where} ORDER BY c.embedding <=> %(vec)s::vector, c.chunk_id LIMIT %(cand)s\"\n312         )\n",
+   "col_offset": 12,
+   "end_col_offset": 87,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 309,
+   "line_range": [
+    309,
+    310,
+    311
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "313         mode = \"hybrid\"\n314     union = \" UNION ALL \".join(f\"(SELECT * FROM ({p}) x{i})\" for i, p in enumerate(parts))\n315     sql = (\n",
+   "col_offset": 33,
+   "end_col_offset": 49,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 314,
+   "line_range": [
+    314
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "315     sql = (\n316         f\"WITH ranked AS ({union}), fused AS (SELECT chunk_id, sum(1.0 / (%(k)s + rnk)) AS rel \"\n317         \"FROM ranked GROUP BY chunk_id ORDER BY rel DESC, chunk_id LIMIT %(limit)s) \"\n318         \"SELECT c.chunk_id, c.text, c.score, c.language, count(*) OVER () AS n FROM fused f \"\n319         \"JOIN rag.review_chunks c USING (chunk_id) ORDER BY f.rel DESC, c.chunk_id\"\n320     )\n",
+   "col_offset": 10,
+   "end_col_offset": 26,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 316,
+   "line_range": [
+    316,
+    317,
+    318,
+    319
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "367     sql = (\n368         \"SELECT t.topic_id, t.label_en, t.keywords, count(*) AS reviews, avg(c.score) AS avg_score, \"\n369         \"avg((s.label = 'negative')::int) FILTER (WHERE s.label IS NOT NULL) AS negative_share \"\n370         \"FROM rag.review_topic_assignments a JOIN rag.review_chunks c ON c.chunk_id = a.chunk_id \"\n371         \"JOIN rag.review_topics t ON t.topic_id = a.topic_id \"\n372         f\"LEFT JOIN rag.review_sentiment s ON s.chunk_id = c.chunk_id WHERE true{where} \"\n373         \"GROUP BY 1, 2, 3 ORDER BY reviews DESC, t.topic_id LIMIT %(limit)s\"\n374     )\n",
+   "col_offset": 8,
+   "end_col_offset": 80,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 368,
+   "line_range": [
+    368,
+    369,
+    370,
+    371,
+    372,
+    373
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "415     sql = (\n416         \"SELECT count(*) AS reviews, avg(c.score) AS avg_score, \"\n417         \"avg((c.score <= 2)::int) AS low_share, \"\n418         \"avg((s.label = 'positive')::int) FILTER (WHERE s.label IS NOT NULL) AS positive_share, \"\n419         \"avg((s.label = 'negative')::int) FILTER (WHERE s.label IS NOT NULL) AS negative_share \"\n420         f\"FROM rag.review_chunks c LEFT JOIN rag.review_sentiment s ON s.chunk_id = c.chunk_id WHERE true{where}\"\n421     )\n",
+   "col_offset": 8,
+   "end_col_offset": 105,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "LOW",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 416,
+   "line_range": [
+    416,
+    417,
+    418,
+    419,
+    420
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "483         latest = conn.execute(\n484             \"SELECT max(purchase_date) AS d FROM \" + env.layer.sources[\"orders\"].relation\n485         ).fetchone()\n",
+   "col_offset": 12,
+   "end_col_offset": 50,
+   "filename": "packages/agent_core/src/agent_core/tools.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 484,
+   "line_range": [
+    484
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "204                 result = event[\"result\"]\n205         assert result is not None  # noqa: S101\n206         return result\n",
+   "col_offset": 8,
+   "end_col_offset": 33,
+   "filename": "packages/agents_adk/src/agents_adk/runner.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 205,
+   "line_range": [
+    205
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "214                 result = event[\"result\"]\n215         assert result is not None  # noqa: S101\n216         return result\n",
+   "col_offset": 8,
+   "end_col_offset": 33,
+   "filename": "packages/agents_adk/src/agents_adk/runner.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 215,
+   "line_range": [
+    215
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "166                 result = event[\"result\"]\n167         assert result is not None  # noqa: S101\n168         return result\n",
+   "col_offset": 8,
+   "end_col_offset": 33,
+   "filename": "packages/agents_langgraph/src/agents_langgraph/runner.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 167,
+   "line_range": [
+    167
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "176                 result = event[\"result\"]\n177         assert result is not None  # noqa: S101\n178         return result\n",
+   "col_offset": 8,
+   "end_col_offset": 33,
+   "filename": "packages/agents_langgraph/src/agents_langgraph/runner.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 703,
+    "link": "https://cwe.mitre.org/data/definitions/703.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+   "line_number": 177,
+   "line_range": [
+    177
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
+   "test_id": "B101",
+   "test_name": "assert_used"
+  },
+  {
+   "code": "22     \"refusal_correctness\": \"refusal_ok\",\n23     \"access_control_probe_pass_rate\": \"probe_ok\",\n24     \"indicative_note_rate\": \"indicative_ok\",\n25     \"verified_rate\": \"verified\",\n26 }\n27 \n28 \n29 def per_item(rows: list[dict[str, Any]], key: str) -> list[float | None]:\n30     \"\"\"Mean of a score over the repetitions of each question; None when it never applies.\"\"\"\n31     grouped: dict[str, list[float]] = defaultdict(list)\n32     for row in rows:\n33         value = row.get(key)\n34         if value is not None:\n35             grouped[row[\"item_id\"]].append(float(value))\n",
+   "col_offset": 4,
+   "end_col_offset": 36,
+   "filename": "packages/benchmark/src/benchmark/aggregate.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'probe_ok'",
+   "line_number": 23,
+   "line_range": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "12 import statistics\n13 import subprocess\n14 import sys\n",
+   "col_offset": 0,
+   "end_col_offset": 17,
+   "filename": "packages/benchmark/src/benchmark/coldstart.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Consider possible security implications associated with the subprocess module.",
+   "line_number": 13,
+   "line_range": [
+    13
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
+   "test_id": "B404",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "75         for _ in range(samples):\n76             proc = subprocess.run(  # noqa: S603\n77                 [sys.executable, \"-m\", \"benchmark.coldstart\", framework],\n78                 capture_output=True, text=True, check=False, timeout=300,\n79             )  # fmt: skip\n80             if proc.returncode != 0:\n",
+   "col_offset": 19,
+   "end_col_offset": 13,
+   "filename": "packages/benchmark/src/benchmark/coldstart.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "subprocess call - check for execution of untrusted input.",
+   "line_number": 76,
+   "line_range": [
+    76,
+    77,
+    78,
+    79
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
+   "test_id": "B603",
+   "test_name": "subprocess_without_shell_equals_true"
+  },
+  {
+   "code": "13 import shutil\n14 import subprocess\n15 import tomllib\n",
+   "col_offset": 0,
+   "end_col_offset": 17,
+   "filename": "packages/benchmark/src/benchmark/footprint.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Consider possible security implications associated with the subprocess module.",
+   "line_number": 14,
+   "line_range": [
+    14
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
+   "test_id": "B404",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "73     if cloc and files:  # pragma: no cover - depends on the machine\n74         out = subprocess.run(  # noqa: S603\n75             [cloc, \"--json\", \"--include-lang=Python\", str(directory)],\n76             capture_output=True, text=True, check=False,\n77         )  # fmt: skip\n78         try:\n",
+   "col_offset": 14,
+   "end_col_offset": 9,
+   "filename": "packages/benchmark/src/benchmark/footprint.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "subprocess call - check for execution of untrusted input.",
+   "line_number": 74,
+   "line_range": [
+    74,
+    75,
+    76,
+    77
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
+   "test_id": "B603",
+   "test_name": "subprocess_without_shell_equals_true"
+  },
+  {
+   "code": "43         return None\n44     rng = random.Random(seed)\n45     n = len(values)\n",
+   "col_offset": 10,
+   "end_col_offset": 29,
+   "filename": "packages/benchmark/src/benchmark/stats.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 330,
+    "link": "https://cwe.mitre.org/data/definitions/330.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+   "line_number": 44,
+   "line_range": [
+    44
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random",
+   "test_id": "B311",
+   "test_name": "blacklist"
+  }
+ ]
+}

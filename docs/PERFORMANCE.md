@@ -112,3 +112,100 @@ seller scope.
   size.
 * The unrestricted copy adds about 40 MB at this size.
 * In-process caching (`ANALYTICS_CACHE_TTL_SECONDS`, default 60) comes on top of these figures.
+
+## Load test (Phase 12)
+
+The measurements above call the application in process, one request at a time. The load test
+sends concurrent requests over HTTP to a running server, to find out how the API behaves with
+several people at once and where it saturates.
+
+**Tool.** Locust (free and open source), script `apps/api/perf/locustfile.py`.
+
+**Method.**
+
+* One API process (`python -m marketplace_api`, one uvicorn worker) on the performance database
+  (99,000 orders, 3,000 sellers, see above), the same machine as the measurements above. Locust
+  ran on the same machine, so the figures include the cost of the load generator.
+* Simulated people sign in once (70 percent analysts, 30 percent sellers), then load pages the way
+  the application does: KPIs, revenue over time, by category and by state, delivery, sellers,
+  customers, review topics, review search and the Copilot status, with the four filter combinations
+  of the benchmark in rotation. The Copilot itself is not loaded; it is limited by the single model
+  server, not by the API.
+* Think time of 0.5 to 2 seconds between page loads, except in the saturation run (none).
+* Per address rate limits are switched off (`RATE_LIMIT_ENABLED=false`), because every simulated
+  person comes from one address. Everything else is as in production.
+* "Cached" uses the default response cache (60 seconds); "no cache" sets
+  `ANALYTICS_CACHE_TTL_SECONDS=0`, so every request runs its queries.
+* Each run lasts 60 seconds (the saturation run 45). Recorded 2026-12-23.
+
+**Results.** Times are in milliseconds and include the sign in request of each person.
+
+| Scenario | Users | Requests | Failed | Requests per second | p50 | p95 | p99 | Max |
+|---|---|---|---|---|---|---|---|---|
+| Cached | 20 | 967 | 0 | 16 | 6 | 54 | 220 | 253 |
+| Cached | 50 | 2,360 | 0 | 39 | 5 | 26 | 220 | 364 |
+| No cache | 20 | 934 | 0 | 16 | 28 | 190 | 240 | 242 |
+| No cache | 50 | 2,266 | 0 | 38 | 25 | 190 | 230 | 338 |
+| Saturation (no cache, no think time) | 30 | 10,490 | 0 | 234 | 99 | 300 | 370 | 535 |
+
+Slowest endpoints at 50 users without the cache (p95): `/analytics/kpis` 200, by category 140,
+by state 140. The sign in request takes about 230 ms because argon2id is slow on purpose.
+
+**Reading the results.**
+
+* With the response cache the typical request takes 5 to 6 ms and the busiest endpoints stay
+  under 65 ms at p95. Without it, p95 stays under 200 ms at 50 concurrent people. Both are inside
+  the budget of 300 ms, and no request failed.
+* One process serves about 234 requests per second when it is kept busy with no pauses, which is
+  the equivalent of several hundred people browsing. At that rate the KPI endpoint reaches a
+  p95 of 370 ms, above the budget; the budget applies to a realistic crowd, not to saturation.
+* The throughput of the 20 and 50 person runs is set by the think time, not by the server.
+* The Copilot is the bottleneck of the system by design: one local model server answers one run
+  at a time, and the queue (`COPILOT_QUEUE_SIZE`) is what protects it.
+
+**Limits of this measurement.** One machine runs the database, the API and the load generator.
+The data is synthetic (random values, real volume). A single worker was tested; a deployment with
+more workers gains throughput, and loses the in-process caches and the per process rate limits.
+
+Reproduce: start the API on the performance database, then run the load test.
+
+```
+POSTGRES_DB=marketplace_perf RATE_LIMIT_ENABLED=false make api
+make load-test USERS=50 RUN_TIME=60s
+# no cache:  ANALYTICS_CACHE_TTL_SECONDS=0 make api
+# saturation: LOADTEST_THINK_MIN=0 LOADTEST_THINK_MAX=0 make load-test USERS=30
+```
+
+The script exits with a non-zero status when a request fails or any endpoint exceeds
+`LOADTEST_P95_BUDGET_MS` (300 by default), so it can gate a release.
+
+## Frontend bundle budget
+
+`apps/web/bundle-budget.json` sets limits for the gzip size of the production build, and
+`npm run budget` (after `npm run build`, or `make web-budget`) fails when one is exceeded. CI runs
+it on every change.
+
+| Measure | Measured (2026-12-23) | Budget |
+|---|---|---|
+| Initial JavaScript (entry chunk and its preloads) | 174.9 kB | 185.5 kB |
+| Largest chunk (the chart library core, loaded only on pages with charts) | 179.6 kB | 195.3 kB |
+| All JavaScript | 642.0 kB | 688.5 kB |
+| CSS | 9.6 kB | 14.6 kB |
+
+Public pages load the initial chunk only. The chart library, article bodies and each application
+page are separate chunks that load when needed. The limits sit about 6 to 8 percent above the
+measured sizes, so a change that adds a dependency has to say so.
+
+## Quality gates
+
+| Gate | Threshold | Measured (2026-12-23) |
+|---|---|---|
+| Backend: `marketplace_api.services` and `agent_core`, line and branch coverage | 80 percent | 89.7 percent. Two files are below 80 on their own: `bakeoff.py` 64 percent (the command line and model launching part of the model comparison harness) and `embeddings.py` 74 percent (loading the real embedding model). `smoke.py` is excluded because it needs a live model server |
+| Frontend: statements and lines | 70 percent | 75.9 percent statements, 79.5 percent lines (branches 69.3, functions 60.3) |
+| Bundle budget | see above | met |
+| Load test | no failures, p95 under 300 ms | met (realistic load) |
+
+Run `make coverage` for the backend (needs the test database) and `make web-coverage` for the
+frontend. The thresholds are enforced by the tools (`fail_under` in `pyproject.toml`,
+`thresholds` in `apps/web/vite.config.ts`). The coverage of the API routers, which are not part
+of the backend gate, comes from the API tests that call them over HTTP.

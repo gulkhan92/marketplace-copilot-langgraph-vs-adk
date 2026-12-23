@@ -15,3 +15,7 @@ data/processed/
 
 # Local HTTPS certificates
 infra/certs/
+
+# Coverage data
+.coverage
+htmlcov/

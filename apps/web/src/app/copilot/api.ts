@@ -45,3 +45,10 @@ export type ReviewDetail = {
   sentiment: string | null;
   topic: string | null;
 };
+
+export type CopilotStatus = {
+  available: boolean;
+  llm: { status: "up" | "down" | "unchecked"; model: string; detail: string | null };
+  frameworks: string[];
+  queue: { running: number; waiting: number; max_concurrent: number; max_queue: number };
+};

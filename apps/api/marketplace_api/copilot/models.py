@@ -48,6 +48,43 @@ class CompareRequest(BaseModel):
         return ChatRequest.not_blank(value)
 
 
+class LlmStatus(BaseModel):
+    status: Literal["up", "down", "unchecked"] = Field(
+        description="`down` when the model server does not answer. Dashboards are unaffected."
+    )
+    model: str
+    detail: str | None = None
+
+
+class QueueStatus(BaseModel):
+    running: int
+    waiting: int
+    max_concurrent: int
+    max_queue: int
+
+
+class CopilotStatus(BaseModel):
+    """Whether the copilot can take a question now. The page shows it before the user types."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "available": True,
+                    "llm": {"status": "up", "model": "mlx-community/Qwen3.5-2B-OptiQ-4bit"},
+                    "frameworks": ["langgraph", "adk"],
+                    "queue": {"running": 0, "waiting": 0, "max_concurrent": 1, "max_queue": 8},
+                }
+            ]
+        }
+    )
+
+    available: bool
+    llm: LlmStatus
+    frameworks: list[str]
+    queue: QueueStatus
+
+
 class FeedbackRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

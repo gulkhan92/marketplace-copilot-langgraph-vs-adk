@@ -161,6 +161,19 @@ SQL visibility by role, the lab weights, user creation, role change and disablin
 the audit log filter and export, password change closing other sessions, saved views, axe in both themes on every new page,
 no overflow at 360 and 768 px, and a five minute demo from login to logout.
 
+## Hardening (Phase 12)
+
+* **Content Security Policy.** `csp.ts` defines it, the preview server and `infra/Caddyfile` send it, and
+  `src/security.test.ts` keeps the two equal. Scripts are `'self'` only. `e2e/csp.spec.ts` visits the public
+  pages, every application page and the Copilot, and fails on any violation event. Form validation runs in
+  its non compiling mode (`src/lib/zod-config.ts`), because the compiled mode probes for `eval`.
+* **Model server status.** The Copilot page polls `GET /copilot/status` (every 15 seconds while the server is
+  down, every minute otherwise). A down server shows an alert, keeps the typed question and disables sending;
+  "Check again" asks at once. The other pages do not call it.
+* **Bundle budget.** `npm run budget` after `npm run build` compares the gzip size with `bundle-budget.json`.
+* **Coverage.** `npm run coverage` enforces 70 percent of statements and lines. The dashboard pages also have
+  tests for their failure and loading states (`src/app/pages.states.test.tsx`).
+
 ## Deviations from the plan
 
 * **Photographs.** None were downloaded. The pages use illustrations authored in the repository

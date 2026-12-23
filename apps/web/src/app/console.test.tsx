@@ -39,10 +39,13 @@ const finished = (extra: [string, object][] = []): [string, object][] => [
   ...extra,
   ["run_finished", { run_id: RUN, status: "finished", metrics: { total_ms: 120 } }],
 ];
+const UP = { available: true, llm: { status: "up", model: "m", detail: null }, frameworks: ["langgraph", "adk"], queue: { running: 0, waiting: 0, max_concurrent: 1, max_queue: 8 } };
+const DOWN = { ...UP, available: false, llm: { status: "down", model: "m", detail: "The model server is not reachable." } };
 const copilotRoutes = (chat: Routes[string]): Routes => ({
   ...session("analyst", ALL),
   "/api/v1/copilot/examples": () => ({ body: { examples: [{ id: "o", text: "How many orders were placed in August 2017?", language: "en", category: "metrics" }, { id: "p", text: "Quais categorias vendem mais?", language: "pt", category: "metrics" }] } }),
   "/api/v1/copilot/conversations": () => ({ body: { conversations: [] } }),
+  "/api/v1/copilot/status": () => ({ body: UP }),
   "/api/v1/copilot/chat": chat,
   "/api/v1/reviews/7": () => ({ body: { id: 7, title: null, text: "A entrega atrasou muito.", score: 2, language: "pt", state: "SP", category: "toys", created_at: "2018-03-01T10:00:00", sentiment: "negative", topic: "delivery" } }),
   [`/api/v1/copilot/runs/${RUN}/feedback`]: () => ({ status: 201, body: { feedback_id: "f", run_id: RUN, rating: 1 } }),
@@ -81,6 +84,26 @@ describe("copilot", () => {
     const body = JSON.parse(String(calls.find((c) => c.url.endsWith("/copilot/chat"))!.init!.body));
     expect(body).toEqual({ message: "How many orders in August 2017?", framework: "langgraph", mode: "A" });
     expect(screen.getByTestId("announce")).toHaveTextContent("Answer ready.");
+  });
+
+  it("says when the model server is down, keeps the question, and recovers when it is back", async () => {
+    let state: object = DOWN;
+    const chat = vi.fn(() => ({ chunks: sse(finished()) }));
+    const { calls } = mockFetch({ ...copilotRoutes(chat), "/api/v1/copilot/status": () => ({ body: state }) });
+    renderRoute("/app/copilot");
+    const alert = await screen.findByTestId("llm-down");
+    expect(alert).toHaveAttribute("role", "alert");
+    expect(alert).toHaveTextContent("Dashboards, reviews and exports are not affected");
+    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "orders");
+    const send = screen.getByRole("button", { name: "Ask" });
+    expect(send).toBeDisabled();
+    expect(screen.getByRole("textbox", { name: "Your question" })).toHaveValue("orders");
+    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "{Enter}");
+    expect(calls.some((c) => c.url.endsWith("/copilot/chat"))).toBe(false);
+    state = UP;
+    await userEvent.click(screen.getByRole("button", { name: "Check again" }));
+    await waitFor(() => expect(screen.queryByTestId("llm-down")).toBeNull());
+    expect(screen.getByRole("button", { name: "Ask" })).toBeEnabled();
   });
 
   it("opens a cited review in a side panel", async () => {

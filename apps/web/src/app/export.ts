@@ -57,26 +57,23 @@ export function svgMarkup(svg: SVGSVGElement, background: string): { markup: str
 
 export async function svgToPng(svg: SVGSVGElement, background: string, scale = 2): Promise<Blob> {
   const { markup, width, height } = svgMarkup(svg, background);
-  const url = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
-  try {
-    const image = new Image();
-    image.decoding = "sync";
-    await new Promise<void>((resolve, reject) => {
-      // Never leave the person waiting in silence: a browser that cannot decode the image reports it.
-      const timer = setTimeout(() => reject(new Error("The image took too long to create. Try again.")), 8_000);
-      image.onload = () => (clearTimeout(timer), resolve());
-      image.onerror = () => (clearTimeout(timer), reject(new Error("The chart could not be rendered as an image.")));
-      image.src = url;
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = width * scale;
-    canvas.height = height * scale;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("This browser cannot create an image.");
-    context.scale(scale, scale);
-    context.drawImage(image, 0, 0, width, height);
-    return await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The image is empty."))), "image/png"));
-  } finally {
-    URL.revokeObjectURL(url);
-  }
+  // A data URL, not a blob URL: the Content Security Policy allows images from data: and not from blob:.
+  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  const image = new Image();
+  image.decoding = "sync";
+  await new Promise<void>((resolve, reject) => {
+    // Never leave the person waiting in silence: a browser that cannot decode the image reports it.
+    const timer = setTimeout(() => reject(new Error("The image took too long to create. Try again.")), 8_000);
+    image.onload = () => (clearTimeout(timer), resolve());
+    image.onerror = () => (clearTimeout(timer), reject(new Error("The chart could not be rendered as an image.")));
+    image.src = url;
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser cannot create an image.");
+  context.scale(scale, scale);
+  context.drawImage(image, 0, 0, width, height);
+  return await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("The image is empty."))), "image/png"));
 }

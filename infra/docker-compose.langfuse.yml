@@ -51,7 +51,7 @@ services:
     environment: *langfuse-env
 
   langfuse-db:
-    image: postgres:17
+    image: postgres:18
     environment:
       POSTGRES_USER: langfuse
       POSTGRES_PASSWORD: ${LANGFUSE_DB_PASSWORD:?set in .env}

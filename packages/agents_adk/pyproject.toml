@@ -5,7 +5,7 @@ description = "Google ADK adapter of the marketplace copilot (orchestration only
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "agent-core",
-    "google-adk[db,eval]>=2.16,<2.17",
+    "google-adk[db,eval]>=2.16,<2.18",
     # LiteLLM versions 1.82.7 and 1.82.8 were compromised in March 2026. Install from the
     # lockfile with hashes and never pin to those.
     "litellm>=1.84,<1.106.3",

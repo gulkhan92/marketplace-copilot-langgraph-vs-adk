@@ -85,7 +85,7 @@ services:
       - langfuse-minio:/data
 
   langfuse-redis:
-    image: docker.io/redis:7
+    image: docker.io/redis:8
     command: ["redis-server", "--requirepass", "${LANGFUSE_REDIS_PASSWORD:?set in .env}", "--maxmemory-policy", "noeviction"]
 
 volumes:
